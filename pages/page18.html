@@ -1,0 +1,1288 @@
+<title>විභාග ප්‍රශ්නපත්‍රවල ගැටලු</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Serif+Sinhala:wght@700&display=swap">
+<style>
+/* Same 900x650 tin box as the compass box: title strip on top (56px), graph paper on the left (700px), a 200px side panel on the right. */
+:root {
+  --font-display: "Noto Serif Sinhala", Georgia, serif;
+  --font-body: "Noto Sans Sinhala", "Noto Sans", system-ui, sans-serif;
+  --font-num: "Inter", system-ui, sans-serif;
+
+  --bg: #dde3e0;
+  --tin: #2b4640;
+  --tin-fg: #f1f3ee;
+  --tray: #eef1ee;
+  --tray-fg: #1d2b28;
+  --muted: #566762;
+  --edge: #b8c3be;
+  --paper: #fbfcfb;
+  --grid: #e3e9e6;
+  --accent: #d4552a;
+  --accent-soft: #f6ddd2;
+  --line-red: #d02d2d;
+  --ink: #23282b;
+  --say-bg: #161b1a;
+  --say-fg: #f6d84c;
+
+  --ruler-fill: rgba(110, 185, 210, 0.55);
+  --ruler-edge: #3b87a0;
+  --tick: #173642;
+
+  --wood: #e9c89a;
+  --pen-a: #f3c935;
+  --pen-b: #d9a516;
+  --pen-c: #e8b82a;
+  --ferrule: #b3b9bd;
+  --eraser: #e88f9a;
+  --pen-line: #6a4d10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1513;
+    --tin: #1b2f2a;
+    --tin-fg: #e9efe9;
+    --tray: #18211f;
+    --tray-fg: #e3eae6;
+    --muted: #93a39d;
+    --edge: #2e3d39;
+    --paper: #1e2725;
+    --grid: #28332f;
+    --accent: #ee7a4c;
+    --accent-soft: #3a2a23;
+    --line-red: #ff6b5f;
+    --ink: #e7ece9;
+    --ruler-fill: rgba(110, 180, 205, 0.32);
+    --ruler-edge: #6fb4cc;
+    --tick: #dff3fa;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1513;
+  --tin: #1b2f2a;
+  --tin-fg: #e9efe9;
+  --tray: #18211f;
+  --tray-fg: #e3eae6;
+  --muted: #93a39d;
+  --edge: #2e3d39;
+  --paper: #1e2725;
+  --grid: #28332f;
+  --accent: #ee7a4c;
+  --accent-soft: #3a2a23;
+  --line-red: #ff6b5f;
+  --ink: #e7ece9;
+  --ruler-fill: rgba(110, 180, 205, 0.32);
+  --ruler-edge: #6fb4cc;
+  --tick: #dff3fa;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tray-fg);
+  font-family: var(--font-body);
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+#scaler { width: 900px; height: 650px; margin: 0 auto; }
+#box {
+  width: 900px;
+  height: 650px;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--edge), 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+#top {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--tin);
+  color: var(--tin-fg);
+}
+#top h1 { margin: 0; font: 700 22px/1.15 var(--font-display); letter-spacing: 0.01em; }
+#top p { margin: 2px 0 0; font: 400 13px/1.3 var(--font-body); opacity: 0.88; }
+.snd { margin-left: auto; flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px; background: transparent; color: var(--tin-fg); cursor: pointer; }
+.snd svg { width: 22px; height: 22px; }
+.snd .mute { display: none; }
+.snd[aria-pressed="false"] .mute { display: block; }
+.snd[aria-pressed="false"] .wave { display: none; }
+.snd:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+
+#main { height: 594px; display: flex; position: relative; }
+
+#paper {
+  flex: none;
+  display: block;
+  width: 700px;
+  height: 594px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.paper-bg { fill: var(--paper); }
+.grid-fill { fill: url(#grid); }
+.grid-line { fill: none; stroke: var(--grid); stroke-width: 1; }
+
+.stroke-line { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; fill: none; }
+.ab-line { stroke: var(--line-red); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.ab-tick { stroke: var(--line-red); stroke-width: 2; stroke-linecap: round; fill: none; }
+.ab-label { fill: var(--line-red); font: 500 24px var(--font-num); text-anchor: middle; }
+
+.r-body { fill: var(--ruler-fill); stroke: var(--ruler-edge); stroke-width: 1; cursor: move; }
+.tick { fill: none; stroke: var(--tick); }
+.t-cm { stroke-width: 1.5; }
+.t-half { stroke-width: 1.2; }
+.t-mm { stroke-width: 1; }
+.num { fill: var(--tick); font: 500 12px var(--font-num); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.unit { fill: var(--tick); font: 400 10px var(--font-body); text-anchor: middle; }
+.ruler-static { pointer-events: none; }
+.pivot { fill: var(--accent); stroke: var(--paper); stroke-width: 1.2; }
+#handle { cursor: grab; }
+.handle-disc { fill: var(--accent); stroke: var(--paper); stroke-width: 1.5; }
+.handle-arc { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.handle-head { fill: #fff; }
+#ruler.locked #rbody { pointer-events: none; cursor: default; }
+#ruler.locked #handle { display: none; }
+
+#pencil { cursor: grab; }
+#paper.placing { cursor: crosshair; }
+#paper.placing #ruler, #paper.placing #pencil { pointer-events: none; }
+.letter { font: 500 26px var(--font-num); text-anchor: middle; dominant-baseline: central; fill: var(--ink); user-select: none; -webkit-user-select: none; pointer-events: none; }
+.arc { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.c-leg { fill: none; stroke: var(--muted); stroke-width: 5; stroke-linecap: round; }
+.c-needle { fill: var(--muted); }
+.c-hinge { fill: var(--muted); stroke: var(--paper); stroke-width: 2; cursor: move; }
+.c-knob { fill: var(--muted); stroke: var(--paper); stroke-width: 1.5; cursor: move; }
+.c-center { fill: var(--accent); pointer-events: none; }
+.c-hit { fill: none; stroke: transparent; stroke-width: 24; stroke-linecap: round; pointer-events: stroke; }
+#paper.placing #compass * { pointer-events: none; }
+#badge { pointer-events: none; }
+.pnum { fill: var(--tick); font: 500 9px var(--font-num); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.pnum2 { opacity: 0.7; }
+.pmark { fill: none; stroke: var(--tick); stroke-width: 0.8; stroke-dasharray: 3 3; }
+#paper.placing #prot { pointer-events: none; }
+.ic { opacity: 0; transition: opacity 0.18s; }
+.ic.show { opacity: 1; }
+#ansRow { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 13.5px var(--font-body); color: var(--tray-fg); }
+#ansRow[hidden] { display: none; }
+#ansBox { flex: 1; min-width: 0; height: 34px; box-sizing: border-box; padding: 0 8px; border: 1.5px solid var(--accent); border-radius: 8px; background: var(--paper); color: var(--ink); font: 600 16px var(--font-num); }
+.tool { min-height: 32px; }
+#say { font-size: 14px; line-height: 1.6; padding: 10px 12px; min-height: 90px; margin-bottom: 6px; }
+#tray { padding-top: 8px; padding-bottom: 6px; }
+.sep { margin: 5px 0; }
+.row { margin-top: 4px; }
+.row .tool { min-height: 32px; }
+.tools4 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.tools4 .tool { flex-direction: column; justify-content: center; gap: 1px; margin-top: 0; padding: 4px 2px; min-height: 46px; font-size: 12.5px; text-align: center; }
+.tools4 .tool + .tool { margin-top: 0; }
+.tool + .tool { margin-top: 4px; }
+.m-ok { fill: #1f9a4a; } .m-bad { fill: #d0342c; }
+.m-pts { font: 700 14px var(--font-num); fill: #1f9a4a; dominant-baseline: central; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.ansmark { font: 700 14px var(--font-num); white-space: nowrap; } .ansmark.ok { color: #1f9a4a; } .ansmark.bad { color: #d0342c; } .ansmark[hidden] { display: none; }
+#ansBox[readonly] { opacity: 0.8; }
+.pens { display: flex; align-items: center; gap: 9px; margin: 8px 2px 2px; }
+.penlab { font: 600 12.5px var(--font-body); color: var(--muted); margin-right: 2px; }
+.pen { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid var(--edge); background: var(--c); cursor: pointer; }
+.pen[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+.pen:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dot { fill: var(--ink); }
+.ic-bg { stroke: #fff; stroke-width: 1.5; }
+.ic-spread { fill: var(--accent); }
+.ic-rot { fill: #4a7fb5; }
+.ic-draw { fill: #1f9a4a; }
+.ic-glyph { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.b-ok { fill: #1f9a4a; }
+.b-bad { fill: #d02d2d; }
+.wood { fill: var(--wood); stroke: var(--pen-line); stroke-width: 0.6; stroke-linejoin: round; }
+.lead { fill: var(--ink); }
+.pen-band { fill: var(--ink); }
+.facet-l { fill: var(--pen-b); }
+.facet-m { fill: var(--pen-a); }
+.facet-r { fill: var(--pen-c); }
+.pen-outline { stroke: var(--pen-line); stroke-width: 0.7; fill: none; }
+.ferrule { fill: var(--ferrule); stroke: var(--pen-line); stroke-width: 0.5; }
+.ferrule-line { stroke: var(--pen-line); stroke-width: 0.5; opacity: 0.6; }
+.eraser { fill: var(--eraser); stroke: var(--pen-line); stroke-width: 0.5; }
+
+#tray {
+  flex: none;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--tray);
+  border-left: 1px solid var(--edge);
+  overflow-y: auto;
+}
+#tray h2 {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+  font: 700 18px/1.3 var(--font-display);
+}
+#say {
+  box-sizing: border-box;
+  min-height: 100px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--say-bg);
+  color: var(--say-fg);
+  font: 400 14.5px/1.7 var(--font-body);
+}
+#say .ok { color: #8be39a; margin-top: 6px; }
+#say .bad { color: #ff9d94; margin-top: 6px; }
+#say .note { color: #cfd8d4; font-size: 13px; margin-top: 6px; }
+#say .score { color: #fff; font: 700 22px/1.4 var(--font-display); margin-top: 8px; }
+#say .sum { color: #cfd8d4; font-size: 13px; }
+.hint { margin: 10px 0 0; font: 400 12.5px/1.6 var(--font-body); color: var(--muted); }
+.letter-sel { display: block; width: 100%; height: 34px; margin-top: 6px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--tray-fg); font: 500 14px var(--font-num); }
+.row { display: flex; gap: 6px; margin-top: 6px; }
+.row .tool { flex: 1; margin-top: 0; min-width: 0; padding: 3px 6px; gap: 5px; font-size: 13.5px; }
+.row .tool svg { width: 20px; height: 20px; }
+.row .letter-sel { width: 58px; margin-top: 0; height: auto; flex: none; }
+.sep { height: 1px; margin: 8px 0; background: var(--edge); }
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 3px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--tray-fg);
+  font: 600 14.5px/1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tool + .tool { margin-top: 5px; }
+.tool svg { width: 24px; height: 24px; flex: none; }
+.tool[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tool:disabled { opacity: 0.5; cursor: default; }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+#say { height: 158px; min-height: 0; overflow-y: auto; font-size: 13.5px; line-height: 1.65; scrollbar-width: thin; scrollbar-color: #8a948f transparent; }
+#say .q { color: #fff; }
+#say .q2 { color: var(--say-fg); margin-top: 6px; }
+#say .step { border-left: 5px solid #fff; padding-left: 9px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+.mbtn { height: 34px; padding: 0 2px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--tray-fg); font: 600 12.5px var(--font-body); cursor: pointer; }
+.mbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.mbtn:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.chip { min-width: 0; height: 30px; padding: 0; border: 2.5px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--tray-fg); font: 600 12.5px var(--font-num); cursor: pointer; }
+.chip:disabled { opacity: 0.45; cursor: default; }
+.chip.did { color: #fff; }
+.qbtn { margin-top: 8px; min-height: 32px; font-size: 13px; }
+#chipsWrap[hidden], #freeTools[hidden] { display: none; }
+
+/* Phones and tablets: the board fills the width, the panel moves underneath. */
+@media (max-width: 931px) {
+  body { padding-block: 12px; }
+  #scaler { width: 100% !important; height: auto !important; }
+  #box { width: 100%; height: auto; transform: none !important; }
+  #main { flex-direction: column; height: auto; }
+  #paper { width: 100%; height: auto; aspect-ratio: 700 / 594; }
+  #tray { width: 100%; border-left: 0; border-top: 1px solid var(--edge); overflow: visible; }
+  #say { height: 170px; }
+  #top { padding: 0 16px; }
+  #top h1 { font-size: 19px; }
+  #top p { font-size: 12px; }
+  .num { font-size: 15px; }
+  .pnum { font-size: 11px; }
+  .unit { font-size: 13px; }
+}
+</style>
+
+<div id="scaler">
+  <div id="box">
+    <header id="top">
+      <div>
+        <h1>විභාග ප්‍රශ්නපත්‍රවල ගැටලු</h1>
+        <p>නිර්මාණ ගැටලුවක් පියවරෙන් පියවර, වර්ණ වෙනස් කරමින් විසඳමු.</p>
+      </div>
+      <button class="snd" id="soundBtn" type="button" aria-pressed="true" aria-label="ශබ්දය" title="ශබ්දය"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path class="wave" d="M15.7 8.8a4.6 4.6 0 0 1 0 6.4M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </header>
+    <div id="main">
+      <svg id="paper" width="700" height="594" viewBox="0 0 700 594" role="img" aria-label="ඇඳීමේ පුවරුව">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path class="grid-line" d="M40 0H0V40"/>
+          </pattern>
+        </defs>
+        <rect class="paper-bg" width="700" height="594"/>
+        <rect class="grid-fill" width="700" height="594"/>
+        <g id="drawn"></g>
+        <g id="prot" display="none">
+          <path id="pbody" class="r-body" d="M-160 0A160 160 0 0 1 160 0V16H-160Z"/>
+          <g id="pticks" class="ruler-static"></g>
+          <path class="pmark ruler-static" d="M0 0V-72"/>
+          <circle class="pivot ruler-static" cx="0" cy="0" r="3.5"/>
+          <g id="phandle" transform="translate(0 -88)">
+            <circle r="26" fill="transparent"/>
+            <circle class="handle-disc" r="13"/>
+            <path class="handle-arc" d="M2.75 -4.76A5.5 5.5 0 1 1 -5.17 -1.88"/>
+            <path class="handle-head" d="M-3.97 -5.17L-7.61 -2.77L-2.73 -0.99Z"/>
+          </g>
+        </g>
+        <g id="ruler" display="none">
+          <rect id="rbody" class="r-body" x="-12" y="0" width="504" height="54" rx="3"/>
+          <g id="ticks" class="ruler-static"></g>
+          <text class="unit ruler-static" x="240" y="49">සෙ.මී.</text>
+          <circle class="pivot ruler-static" cx="0" cy="0" r="3.5"/>
+          <g id="handle" transform="translate(506 27)">
+            <circle r="26" fill="transparent"/>
+            <circle class="handle-disc" r="13"/>
+            <path class="handle-arc" d="M2.75 -4.76A5.5 5.5 0 1 1 -5.17 -1.88"/>
+            <path class="handle-head" d="M-3.97 -5.17L-7.61 -2.77L-2.73 -0.99Z"/>
+          </g>
+        </g>
+        <g id="pencil" display="none">
+          <path class="wood" d="M0 0L-7 -22H7Z"/>
+          <path class="lead" d="M0 0L-2.6 -8.3H2.6Z"/>
+          <rect class="facet-l" x="-7" y="-78" width="4.7" height="56"/>
+          <rect class="facet-m" x="-2.3" y="-78" width="4.6" height="56"/>
+          <rect class="facet-r" x="2.3" y="-78" width="4.7" height="56"/>
+          <rect class="pen-outline" x="-7" y="-78" width="14" height="56"/>
+          <rect class="pen-band" x="-7" y="-32" width="14" height="5"/>
+          <rect class="ferrule" x="-7" y="-86" width="14" height="8"/>
+          <path class="ferrule-line" d="M-7 -83H7M-7 -81H7"/>
+          <rect class="eraser" x="-7" y="-98" width="14" height="12" rx="3"/>
+        </g>
+        <g id="compass" display="none">
+          <line id="cNeedleLeg" class="c-leg"/>
+          <path id="cNeedle" class="c-needle"/>
+          <line id="cArmLeg" class="c-leg"/>
+          <g id="cPencil">
+            <path class="wood" d="M0 0L-5 -17H5Z"/>
+            <path class="lead" d="M0 0L-1.9 -6.2H1.9Z"/>
+            <rect class="facet-l" x="-5" y="-62" width="3.3" height="45"/>
+            <rect class="facet-m" x="-1.7" y="-62" width="3.4" height="45"/>
+            <rect class="facet-r" x="1.7" y="-62" width="3.3" height="45"/>
+            <rect class="pen-outline" x="-5" y="-62" width="10" height="45"/>
+            <rect class="pen-band" x="-5" y="-26" width="10" height="4"/>
+            <rect class="ferrule" x="-7" y="-66" width="14" height="13" rx="2"/>
+            <path class="ferrule-line" d="M-7 -62H7M-7 -57H7"/>
+          </g>
+          <circle id="cCenter" class="c-center" r="2.4"/>
+          <line id="cArmHit" class="c-hit"/>
+          <line id="cNeedleHit" class="c-hit"/>
+          <line id="cKnobStem" class="c-leg"/>
+          <circle id="cKnob" class="c-knob" r="6.5"/>
+          <circle id="cHinge" class="c-hinge" r="9"/>
+          <line id="cTopHit" class="c-hit"/>
+          <line id="cTipHit" class="c-hit"/>
+          <g id="icSpread" class="ic" pointer-events="none"><circle r="11" class="ic-bg ic-spread"/><path class="ic-glyph" d="M-6.5 0H6.5M-6.5 0l3.2-3.2M-6.5 0l3.2 3.2M6.5 0l-3.2-3.2M6.5 0l-3.2 3.2"/></g>
+          <g id="icRot" class="ic" pointer-events="none"><circle r="10" class="ic-bg ic-rot"/><path class="ic-glyph" d="M4.4 -2.6A5 5 0 1 0 4.8 2M4.8 -5.6v3.4h-3.4"/></g>
+          <g id="icDraw" class="ic" pointer-events="none"><circle r="10" class="ic-bg ic-draw"/><path class="ic-glyph" d="M-4.6 4.6l.9-3.6 5.6-5.6 2.7 2.7-5.6 5.6z"/></g>
+        </g>
+        <g id="marks" pointer-events="none"></g>
+        <g id="badge" display="none"><circle id="bCirc" r="28"/><path id="bMark" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+
+      <aside id="tray">
+        <div id="say" aria-live="polite"  style="overflow-y:scroll; box-sizing:border-box;height:120px;font-size:12px;"  ></div>
+        <div class="modes"><button class="mbtn" id="mDemo" type="button" aria-pressed="true">පියවරෙන් පියවර</button><button class="mbtn" id="mFree" type="button" aria-pressed="false">මම අඳිමු</button></div>
+        <div id="chipsWrap"><div class="chips"><button class="chip" id="s1" type="button" aria-label="1 පියවර">1</button><button class="chip" id="s2" type="button" aria-label="2 පියවර" disabled>2</button><button class="chip" id="s3" type="button" aria-label="3 පියවර" disabled>3</button><button class="chip" id="s4" type="button" aria-label="4 පියවර" disabled>4</button><button class="chip" id="s5" type="button" aria-label="5 පියවර" disabled>5</button><button class="chip" id="s6" type="button" aria-label="6 පියවර" disabled>6</button><button class="chip" id="s7" type="button" aria-label="7 පියවර" disabled>7</button><button class="chip" id="s8" type="button" aria-label="8 පියවර" disabled>8</button><button class="chip" id="s9" type="button" aria-label="9 පියවර" disabled>9</button><button class="chip" id="s10" type="button" aria-label="10 පියවර" disabled>10</button><button class="chip" id="s11" type="button" aria-label="11 පියවර" disabled>11</button><button class="chip" id="s12" type="button" aria-label="12 පියවර" disabled>12</button><button class="chip" id="s13" type="button" aria-label="13 පියවර" disabled>13</button><button class="chip" id="s14" type="button" aria-label="14 පියවර" disabled>14</button><button class="chip" id="s15" type="button" aria-label="15 පියවර" disabled>15</button><button class="chip" id="s16" type="button" aria-label="16 පියවර" disabled>16</button><button class="chip" id="s17" type="button" aria-label="17 පියවර" disabled>17</button><button class="chip" id="s18" type="button" aria-label="18 පියවර" disabled>18</button></div><button class="tool qbtn" id="qBtn" type="button">ගැටලුව බලන්න</button></div>
+        <div id="freeTools">
+        <button class="tool" id="checkBtn" type="button"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M8.5 13.2l3 3 6-6.4"/></svg><span>හරිද බලන්න</span></button>
+        <div class="sep"></div>
+        <div class="tools4"><button class="tool" id="rulerBtn" type="button" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="8" width="23" height="10" rx="1.5"/><path d="M5.5 8v4M9.5 8v3M13.5 8v5M17.5 8v3M21.5 8v4"/></svg><span>කෝදුව</span></button>
+        <button class="tool" id="pencilBtn" type="button" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22l1.6-5.2L18 4.4a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L9.2 20.4z"/><path d="M15.6 6.8l3.6 3.6"/></svg><span>පැන්සල</span></button>
+        <button class="tool" id="compassBtn" type="button" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v4M13 8L7 22M13 8l6 14M9.5 16h7"/><circle cx="13" cy="4" r="1.6"/></svg><span>කවකටුව</span></button>
+        <button class="tool" id="protBtn" type="button" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20a10 10 0 0 1 20 0z"/><path d="M13 20v-5M7 20l1-2M19 20l-1-2"/></svg><span>කෝණමානය</span></button></div>
+        <div class="pens" role="group" aria-label="පැන්සලේ පාට"><span class="penlab">පාට</span>
+          <button class="pen" type="button" data-c="" aria-pressed="true" aria-label="කලු" title="කලු" style="--c:var(--ink)"></button>
+          <button class="pen" type="button" data-c="#d62f2f" aria-pressed="false" aria-label="රතු" title="රතු" style="--c:#d62f2f"></button>
+          <button class="pen" type="button" data-c="#2a9d4a" aria-pressed="false" aria-label="කොළ" title="කොළ" style="--c:#2a9d4a"></button>
+          <button class="pen" type="button" data-c="#2468d4" aria-pressed="false" aria-label="නිල්" title="නිල්" style="--c:#2468d4"></button></div>
+
+        <div class="row"><button class="tool" id="letterBtn" type="button" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21L13 5l8 16M8 15h10"/></svg><span>අකුරු</span></button><select class="letter-sel" id="letterSel" aria-label="ඉංග්‍රීසි අකුර"></select></div>
+        <div class="row"><button class="tool" id="dotBtn" type="button" aria-pressed="false" title="ඩොට් එකක් තබන්න"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="4.5"/></svg><span>ඩොට්</span></button><button class="tool" id="undoBtn" type="button" title="අන්තිමට ඇන්ද දේ මකයි"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l9-11 8 6-7 9H8z"/><path d="M10 11l8 6M8 22h14"/></svg><span>මකනය</span></button></div>
+        </div>
+        <div class="sep"></div>
+        <button class="tool" id="resetBtn" type="button"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a8 8 0 1 0 2.6-5.9"/><path d="M5 4.5v4.6h4.6"/></svg><span>නැවත</span></button>
+
+      </aside>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var NSV = 'http://www.w3.org/2000/svg';
+  var U = 40, SMAX = 12 * U, LEAN_DEG = 25, MM = U / 10;
+  var CL = 170, PL = 62, TIPZ = 30, RMIN = 36, RMAX = 300;
+  function el(id) { return document.getElementById(id); }
+  var svg = el('paper'), rulerG = el('ruler'), pencilG = el('pencil'), compassG = el('compass'), drawn = el('drawn'), badge = el('badge'), marksG = el('marks');
+  var rbody = el('rbody'), handle = el('handle'), say = el('say');
+  var protG = el('prot'), pbody = el('pbody'), phandle = el('phandle'), protBtn = el('protBtn');
+  var rulerBtn = el('rulerBtn'), pencilBtn = el('pencilBtn'), compassBtn = el('compassBtn');
+  var dotBtn = el('dotBtn'), letterBtn = el('letterBtn'), letterSel = el('letterSel'), undoBtn = el('undoBtn'), resetBtn = el('resetBtn');
+  var soundBtn = el('soundBtn'), scaler = el('scaler'), box = el('box');
+  var cNeedleLeg = el('cNeedleLeg'), cNeedle = el('cNeedle'), cArmLeg = el('cArmLeg'), cPencil = el('cPencil');
+  var cCenter = el('cCenter'), cKnobStem = el('cKnobStem'), cKnob = el('cKnob'), cHinge = el('cHinge');
+  var icSpread = el('icSpread'), icRot = el('icRot'), icDraw = el('icDraw'), icons = [icSpread, icRot, icDraw];
+  var cArmHit = el('cArmHit'), cNeedleHit = el('cNeedleHit'), cTopHit = el('cTopHit'), cTipHit = el('cTipHit');
+
+  var R0 = { x: 90, y: 480, a: 0 };
+  var r = { x: R0.x, y: R0.y, a: 0 };
+  var PR0 = { x: 520, y: 540, a: 0 }, pr = { x: PR0.x, y: PR0.y, a: 0 }, protOn = false;
+  var cp = { x: 330, y: 200, t: 0, R: 120 };
+  var rulerOn = false, pencil = null, compassOn = false, letterMode = false, dotMode = false;
+  var icHold = false, icTimer = 0;
+  var drag = null, snapLast = null, quiet = 0;
+
+  function mk(tag, attrs, parent) {
+    var e = document.createElementNS(NSV, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ---- sounds, made with the Web Audio API
+  var sfx = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master = null, noise = null, on = true, sc = null;
+    try { if (window.localStorage.getItem('kk-sound') === 'off') on = false; } catch (e) {}
+    function get() {
+      if (!on || !AC) return null;
+      if (!ctx) {
+        try { ctx = new AC(); } catch (e) { return null; }
+        master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noise.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(f1, f2, dur, type, vol, delay) {
+      var c = get(); if (!c) return;
+      var t = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function scratchStop() {
+      if (!sc) return;
+      var s = sc; sc = null;
+      var t = ctx.currentTime;
+      s.g.gain.cancelScheduledValues(t);
+      s.g.gain.setTargetAtTime(0, t, 0.03);
+      s.src.stop(t + 0.25);
+    }
+    function scratchStart() {
+      var c = get(); if (!c) return;
+      scratchStop();
+      var src = c.createBufferSource(); src.buffer = noise; src.loop = true;
+      var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 1.1;
+      var g = c.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start();
+      g.gain.setTargetAtTime(0.16, c.currentTime, 0.05);
+      sc = { src: src, g: g };
+    }
+    return {
+      scratchStart: scratchStart,
+      level: function (v) { if (sc) sc.g.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+      good: function () { tone(660, 660, 0.12, 'triangle', 0.12); tone(990, 990, 0.2, 'triangle', 0.1, 0.1); },
+      bad: function () { tone(220, 160, 0.3, 'sawtooth', 0.07); },
+      letter: function () { tone(660, 660, 0.09, 'triangle', 0.12); tone(990, 990, 0.12, 'triangle', 0.08, 0.07); },
+      scratchStop: scratchStop,
+      tick: function () { tone(1800, 1200, 0.03, 'square', 0.04); },
+      on: function () { tone(520, 780, 0.09, 'triangle', 0.12); tone(780, 1040, 0.08, 'triangle', 0.08, 0.06); },
+      off: function () { tone(700, 420, 0.1, 'triangle', 0.1); },
+      done: function () { tone(660, 660, 0.12, 'triangle', 0.12); tone(880, 880, 0.12, 'triangle', 0.1, 0.1); tone(1320, 1320, 0.22, 'triangle', 0.08, 0.2); },
+      reset: function () { tone(500, 250, 0.18, 'sine', 0.1); },
+      isOn: function () { return on; },
+      setOn: function (v) {
+        on = v;
+        if (!v) scratchStop();
+        try { window.localStorage.setItem('kk-sound', v ? 'on' : 'off'); } catch (e) {}
+      }
+    };
+  })();
+
+
+  // ---- ruler graduations: 12 cm, with 5 mm and 1 mm marks along the top edge
+  (function buildRuler() {
+    var g = document.getElementById('ticks');
+    var cm = '', half = '', mm = '';
+    for (var i = 0; i <= 120; i++) {
+      var x = i * U / 10;
+      if (i % 10 === 0) cm += 'M' + x + ' 0V20';
+      else if (i % 5 === 0) half += 'M' + x + ' 0V14';
+      else mm += 'M' + x + ' 0V8';
+    }
+    mk('path', { d: mm, 'class': 'tick t-mm' }, g);
+    mk('path', { d: half, 'class': 'tick t-half' }, g);
+    mk('path', { d: cm, 'class': 'tick t-cm' }, g);
+    for (var c = 0; c <= 12; c++) {
+      var t = mk('text', { x: c * U, y: 36, 'class': 'num' }, g);
+      t.textContent = c;
+    }
+  })();
+
+
+  // ---- protractor: 8 cm across (radius 160 px), 0 degrees on the right
+  (function buildProt() {
+    var g = el('pticks');
+    var R = 160, one = '', five = '', ten = '', base = '';
+    for (var d = 0; d <= 180; d++) {
+      var rad = d * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+      var len = d % 10 === 0 ? 11 : (d % 5 === 0 ? 8 : 5);
+      var seg = 'M' + (R * cs).toFixed(2) + ' ' + (-R * sn).toFixed(2) + 'L' + ((R - len) * cs).toFixed(2) + ' ' + (-(R - len) * sn).toFixed(2);
+      if (d % 10 === 0) ten += seg; else if (d % 5 === 0) five += seg; else one += seg;
+    }
+    for (var i = 0; i <= 80; i++) {
+      var bx = -R + i * 4;
+      base += 'M' + bx + ' 0V' + (i % 10 === 0 ? 10 : (i % 5 === 0 ? 7 : 4));
+    }
+    mk('path', { d: 'M-160 0H160', 'class': 'tick t-mm' }, g);
+    mk('path', { d: base, 'class': 'tick t-mm' }, g);
+    mk('path', { d: one, 'class': 'tick t-mm' }, g);
+    mk('path', { d: five, 'class': 'tick t-half' }, g);
+    mk('path', { d: ten, 'class': 'tick t-cm' }, g);
+    for (var a = 0; a <= 180; a += 10) {
+      var ar = a * Math.PI / 180;
+      [[R - 22, a, 'pnum'], [R - 38, 180 - a, 'pnum pnum2']].forEach(function (s) {
+        var x = s[0] * Math.cos(ar), y = -s[0] * Math.sin(ar);
+        var t = mk('text', { x: x.toFixed(2), y: y.toFixed(2), 'class': s[2], transform: 'rotate(' + (90 - a) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')' }, g);
+        t.textContent = s[1];
+      });
+    }
+  })();
+
+  for (var ci = 65; ci <= 90; ci++) {
+    var op = document.createElement('option'); op.value = op.textContent = String.fromCharCode(ci); letterSel.appendChild(op);
+  }
+
+  function toSvg(e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
+  }
+  function rulerToWorld(lx, ly) {
+    var c = Math.cos(r.a), s = Math.sin(r.a);
+    return { x: r.x + lx * c - ly * s, y: r.y + lx * s + ly * c };
+  }
+  function worldToRuler(px, py) {
+    var c = Math.cos(r.a), s = Math.sin(r.a);
+    var dx = px - r.x, dy = py - r.y;
+    return { x: dx * c + dy * s, y: -dx * s + dy * c };
+  }
+  function setLine(e, a, b) {
+    e.setAttribute('x1', a.x); e.setAttribute('y1', a.y);
+    e.setAttribute('x2', b.x); e.setAttribute('y2', b.y);
+  }
+
+  // ---- compass geometry
+  function compassGeom() {
+    var ct = Math.cos(cp.t), st = Math.sin(cp.t);
+    var tip = { x: cp.x + cp.R * ct, y: cp.y + cp.R * st };
+    var h = Math.sqrt(Math.max(0, CL * CL - cp.R * cp.R / 4));
+    var hinge = { x: (cp.x + tip.x) / 2 + h * st, y: (cp.y + tip.y) / 2 - h * ct };
+    return { tip: tip, hinge: hinge, nx: st, ny: -ct };
+  }
+  function renderCompass() {
+    if (!compassOn) { compassG.setAttribute('display', 'none'); return; }
+    compassG.removeAttribute('display');
+    var g = compassGeom(), tip = g.tip, hg = g.hinge;
+    var ux = (hg.x - tip.x) / CL, uy = (hg.y - tip.y) / CL;
+    var vx = (hg.x - cp.x) / CL, vy = (hg.y - cp.y) / CL;
+    var pTop = { x: tip.x + ux * PL, y: tip.y + uy * PL };
+    var pMid = { x: tip.x + ux * TIPZ, y: tip.y + uy * TIPZ };
+    var nTop = { x: cp.x + vx * 30, y: cp.y + vy * 30 };
+    setLine(cArmLeg, hg, pTop); setLine(cArmHit, hg, pTop);
+    setLine(cNeedleLeg, hg, nTop); setLine(cNeedleHit, hg, nTop);
+    setLine(cTopHit, pMid, pTop); setLine(cTipHit, tip, pMid);
+    var px = -vy * 2.4, py = vx * 2.4;
+    cNeedle.setAttribute('d', 'M' + cp.x + ' ' + cp.y + 'L' + (nTop.x + px) + ' ' + (nTop.y + py) + 'L' + (nTop.x - px) + ' ' + (nTop.y - py) + 'Z');
+    cPencil.setAttribute('transform', 'translate(' + tip.x + ' ' + tip.y + ') rotate(' + (Math.atan2(ux, -uy) * 180 / Math.PI) + ')');
+    cHinge.setAttribute('cx', hg.x); cHinge.setAttribute('cy', hg.y);
+    setLine(cKnobStem, hg, { x: hg.x + g.nx * 18, y: hg.y + g.ny * 18 });
+    cKnob.setAttribute('cx', hg.x + g.nx * 24); cKnob.setAttribute('cy', hg.y + g.ny * 24);
+    cCenter.setAttribute('cx', cp.x); cCenter.setAttribute('cy', cp.y);
+    // little signs: open/close the arms, turn without drawing, turn and draw
+    var ox = Math.cos(cp.t), oy = Math.sin(cp.t);
+    icSpread.setAttribute('transform', 'translate(' + (tip.x + ux * 105) + ' ' + (tip.y + uy * 105) + ') rotate(' + (cp.t * 180 / Math.PI) + ')');
+    icDraw.setAttribute('transform', 'translate(' + (tip.x + ux * 16 + ox * 19) + ' ' + (tip.y + uy * 16 + oy * 19) + ')');
+    icRot.setAttribute('transform', 'translate(' + (tip.x + ux * 48 + ox * 19) + ' ' + (tip.y + uy * 48 + oy * 19) + ')');
+  }
+
+  function render() {
+    if (rulerOn) {
+      rulerG.removeAttribute('display');
+      rulerG.setAttribute('transform', 'translate(' + r.x + ' ' + r.y + ') rotate(' + (r.a * 180 / Math.PI) + ')');
+    } else rulerG.setAttribute('display', 'none');
+    if (rulerOn && pencil) {
+      var p = rulerToWorld(pencil.s, -1);
+      pencilG.removeAttribute('display');
+      pencilG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + (r.a * 180 / Math.PI + LEAN_DEG) + ')');
+    } else pencilG.setAttribute('display', 'none');
+    if (protOn) {
+      protG.removeAttribute('display');
+      protG.setAttribute('transform', 'translate(' + pr.x + ' ' + pr.y + ') rotate(' + (pr.a * 180 / Math.PI) + ')');
+    } else protG.setAttribute('display', 'none');
+    renderCompass();
+    protBtn.setAttribute('aria-pressed', String(protOn));
+    rulerBtn.setAttribute('aria-pressed', String(rulerOn));
+    pencilBtn.setAttribute('aria-pressed', String(!!pencil && rulerOn));
+    compassBtn.setAttribute('aria-pressed', String(compassOn));
+    letterBtn.setAttribute('aria-pressed', String(letterMode));
+    dotBtn.setAttribute('aria-pressed', String(dotMode));
+    svg.classList.toggle('placing', letterMode || dotMode);
+  }
+
+  // ---- the black panel and the buttons
+  var fb = null, mode = 'demo', done = 0, busy = false, raf = 0, showQ = true, curCol = '#1b1b1b', OPS = [];
+  var DEG = Math.PI / 180;
+  var PAL = ['#1b1b1b', '#d62f2f', '#2468d4', '#2a9d4a', '#9a3fc4', '#e07b00', '#0b8f8f', '#b5476b'];
+  var QT = ['පහත දැක්වෙන නිර්මාණ සඳහා cm/mm පරිමාණයක් සහිත සරල දාරයක් හා කවකටුව පමණක් භාවිත කරන්න. නිර්මාණ රේඛා පැහැදිලිව දක්වන්න.',
+    'i.  AB = 8.0 cm, AC = 7.5 cm හා ∠BAC = 60° වන පරිදි වූ ABC ත්‍රිකෝණය නිර්මාණය කරන්න.',
+    'ii.  ∠ACB හි කෝණ සමච්ඡේදකය නිර්මාණය කරන්න.',
+    'iii.  CD = 5 cm වන පරිදි CB පාදය මත D ලක්ෂ්‍යය ලකුණු කර, D ලක්ෂ්‍යයේදී පාදය ස්පර්ශ කරන හා ∠ACB හි කෝණ සමච්ඡේදකය මත O කේන්ද්‍රය පිහිටන වෘත්තය නිර්මාණය කරන්න.',
+    'iv.  ඉහත නිර්මාණය කරන ලද වෘත්තයට B සිට තවත් ස්පර්ශකයක් නිර්මාණය කර, එය වෘත්තය ස්පර්ශ කරන ලක්ෂ්‍යය E ලෙස නම් කරන්න.',
+    'v.  P ලක්ෂ්‍යය, දික් කළ BE මත පිහිටන පරිදි හා ∠BAP = ∠ABE වන පරිදි වූ ABP සමද්විපාද ත්‍රිකෝණය නිර්මාණය කරන්න.',
+    'අ.පො.ස. (සා.පෙළ) 2017'];
+  var DONE_T = 'ගැටලුවේ නිර්මාණ සියල්ල අවසන්. හැම පියවරකටම වෙනස් පාටක් යෙදුවා.';
+  var stepBtns = []; for (var si = 1; si <= 18; si++) stepBtns.push(el('s' + si));
+  var chipsWrap = el('chipsWrap'), freeTools = el('freeTools'), mDemo = el('mDemo'), mFree = el('mFree'), qBtn = el('qBtn');
+  function colOf(n) { return n === 1 ? PAL[0] : PAL[1 + (n - 2) % (PAL.length - 1)]; }
+  stepBtns.forEach(function (b, i) { b.style.borderColor = colOf(i + 1); });
+  function showStep(text) {
+    say.textContent = '';
+    var d = document.createElement('div'); d.className = 'step'; d.style.borderLeftColor = curCol; d.textContent = text; say.appendChild(d);
+    say.scrollTop = say.scrollHeight;
+  }
+  function paintSay() {
+    if (mode === 'demo' && !showQ) return;
+    say.textContent = '';
+    function add(cls, txt) { var d = document.createElement('div'); d.className = cls; d.textContent = txt; say.appendChild(d); }
+    if (mode === 'free' && fb !== null) { if (typeof fb === 'string') add('bad', fb); else add('score', 'ලකුණු: ' + fb + '%'); }
+    QT.forEach(function (s, i) { add(i === 0 ? 'q' : 'q2', s); });
+    if (mode === 'demo') add('q', done === 0 ? '1 පියවර ඔබා ආරම්භ කරන්න.' : '');
+    say.scrollTop = 0;
+  }
+  function sync() {
+    stepBtns.forEach(function (b, i) {
+      b.disabled = busy || done !== i;
+      b.classList.toggle('did', done > i);
+      b.style.background = done > i ? colOf(i + 1) : '';
+    });
+    chipsWrap.hidden = mode !== 'demo'; freeTools.hidden = mode !== 'free';
+    mDemo.setAttribute('aria-pressed', String(mode === 'demo')); mFree.setAttribute('aria-pressed', String(mode === 'free'));
+    qBtn.disabled = busy; el('checkBtn').disabled = busy; mDemo.disabled = busy; mFree.disabled = busy; resetBtn.disabled = false;
+    render();
+  }
+  function clearBoard() { while (drawn.firstChild) drawn.removeChild(drawn.firstChild); clearMarks(); badge.setAttribute('display', 'none'); fb = null; }
+  // the colour of the pencil: new lines, arcs and dots take it
+  var penCol = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.pen'), function (b) {
+    b.addEventListener('click', function () {
+      penCol = b.getAttribute('data-c');
+      Array.prototype.forEach.call(document.querySelectorAll('.pen'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      sfx.tick();
+    });
+  });
+  new MutationObserver(function (recs) {
+    recs.forEach(function (rec) {
+      Array.prototype.forEach.call(rec.addedNodes, function (n) {
+        if (!penCol || mode !== 'free' || n.nodeType !== 1) return;
+        var tag = n.tagName.toLowerCase();
+        if (tag === 'line' || (tag === 'path' && n.getAttribute('class') === 'arc')) n.style.stroke = penCol;
+        else if (tag === 'circle' && n.getAttribute('class') === 'dot') n.style.fill = penCol;
+      });
+    });
+  }).observe(drawn, { childList: true });
+  // ---- the worked example: every step is drawn in a new colour
+  function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+  function wrapA(x) { return Math.atan2(Math.sin(x), Math.cos(x)); }
+  function dd(p, q) { return Math.hypot(p.x - q.x, p.y - q.y); }
+  function aOf(c, p) { return Math.atan2(p.y - c.y, p.x - c.x) / DEG; }
+  function unitv(p, q) { var d = dd(p, q); return { x: (q.x - p.x) / d, y: (q.y - p.y) / d }; }
+  function at(P, v, k) { return { x: P.x + k * v.x, y: P.y + k * v.y }; }
+  function wrapD(x) { while (x > 180) x -= 360; while (x < -180) x += 360; return x; }
+  function lineInt(P, u, Q, v) { var den = u.x * v.y - u.y * v.x, s = ((Q.x - P.x) * v.y - (Q.y - P.y) * v.x) / den; return { x: P.x + s * u.x, y: P.y + s * u.y }; }
+  function DL(p, l, x, y) { return { p: p, l: l, off: { x: x, y: y } }; }
+  function dotOnly(p) { return DL(p, null, 0, 0); }
+  function addDot(d) {
+    mk('circle', { cx: d.p.x, cy: d.p.y, r: 3.5, 'class': 'dot' }, drawn);
+    if (!d.l) return;
+    var tx = mk('text', { x: d.p.x + d.off.x, y: d.p.y + d.off.y, 'class': 'letter' }, drawn); tx.textContent = d.l;
+  }
+  function putRuler(from, ang) { var ca = Math.cos(ang), sa = Math.sin(ang); r.x = from.x - sa; r.y = from.y + ca; r.a = ang; }
+  function sLine(p, q, dots) {
+    if (q.x < p.x) { var t0 = p; p = q; q = t0; }
+    var ang = Math.atan2(q.y - p.y, q.x - p.x), len = dd(p, q), ca = Math.cos(ang), sa = Math.sin(ang), ln;
+    return {
+      dur: 900 + len * 5,
+      enter: function () {
+        compassOn = false; rulerOn = true; putRuler(p, ang); pencil = { s: 0 };
+        ln = mk('line', { x1: p.x, y1: p.y, x2: p.x, y2: p.y, 'class': 'stroke-line' }, drawn); ln.style.stroke = curCol;
+        sfx.scratchStart();
+      },
+      update: function (k) { var s = len * k; pencil.s = s; ln.setAttribute('x2', p.x + s * ca); ln.setAttribute('y2', p.y + s * sa); },
+      exit: function () {
+        sfx.scratchStop(); rulerOn = false; pencil = null; r.x = R0.x; r.y = R0.y; r.a = 0;
+        dots.forEach(addDot); if (dots.length) sfx.letter();
+      }
+    };
+  }
+  function sMeasure(p, ang, len) {                               // the ruler lies from p; the compass takes the length from it
+    return {
+      dur: 2600,
+      enter: function () { rulerOn = true; putRuler(p, ang); compassOn = true; cp.x = p.x; cp.y = p.y; cp.t = ang; cp.R = 60; sfx.on(); },
+      update: function (k) { cp.R = 60 + (len - 60) * ease(k); },
+      exit: function () { rulerOn = false; r.x = R0.x; r.y = R0.y; r.a = 0; }
+    };
+  }
+  function sHold(dur) { return { dur: dur }; }
+  function sCarry(to, dur) {
+    var from, wasOn;
+    return {
+      dur: dur,
+      enter: function () {
+        wasOn = compassOn;
+        if (!wasOn) { cp.x = to.x; cp.y = to.y; cp.t = to.t; cp.R = 100; }
+        compassOn = true;
+        from = { R: cp.R, x: cp.x, y: cp.y, t: cp.t, dt: wrapA(to.t - cp.t) };
+      },
+      update: function (k) {
+        var m = ease(k);
+        cp.x = from.x + (to.x - from.x) * m; cp.y = from.y + (to.y - from.y) * m;
+        cp.t = from.t + from.dt * m; cp.R = from.R + (to.R - from.R) * m;
+      },
+      exit: function () { cp.x = to.x; cp.y = to.y; cp.t = to.t; cp.R = to.R; if (wasOn) sfx.tick(); }
+    };
+  }
+  function sSweep(c, R, a0, a1, dots) {
+    var poly, pts, last;
+    return {
+      dur: 600 + Math.abs(a1 - a0) * 8,
+      enter: function () { pts = ''; last = null; poly = mk('polyline', { 'class': 'arc', points: '' }, drawn); poly.style.stroke = curCol; sfx.scratchStart(); },
+      update: function (k) {
+        var deg = a0 + (a1 - a0) * k, sgn = a1 < a0 ? -1 : 1;
+        cp.t = deg * DEG;
+        for (var d = last === null ? a0 : last; sgn > 0 ? d <= deg : d >= deg; d += sgn * 0.5) {
+          var rr = d * DEG;
+          pts += (c.x + R * Math.cos(rr)).toFixed(1) + ',' + (c.y + R * Math.sin(rr)).toFixed(1) + ' ';
+          last = d + sgn * 0.5;
+        }
+        poly.setAttribute('points', pts);
+      },
+      exit: function () { sfx.scratchStop(); dots.forEach(addDot); if (dots.length) sfx.letter(); }
+    };
+  }
+  function arcSegs(c, R, a0, a1, dots) { return [sCarry({ x: c.x, y: c.y, t: a0 * DEG, R: R }, 1000), sSweep(c, R, a0, a1, dots)]; }
+  function arcAt(c, R, tgt, dots) { var a = aOf(c, tgt); return arcSegs(c, R, a - 24, a + 24, dots); }
+  function arcBetween(V, R, X, Y, dots) { var a1 = aOf(V, X), dl = wrapD(aOf(V, Y) - a1), sg = dl >= 0 ? 1 : -1; return arcSegs(V, R, a1 - sg * 12, a1 + dl + sg * 12, dots); }
+  function buildOps() {
+    var A = { x: 120, y: 420 }, B = { x: 440, y: 420 }, ops = [], k = 0;
+    var C = { x: A.x + 150, y: A.y - 300 * Math.sin(Math.PI / 3) };
+    var TX = [
+      'සරල දාරය තබා 8 cm දිග සරල රේඛාව ඇඳ AB ලෙස නම් කරමු.',
+      'A ලක්ෂ්‍යය මත කවකටුව තබා කිසියම් දුරකින් AB රේඛාව කැපෙන සේ චාපයක් ඇඳ, එම කැපුම් ලක්ෂ්‍යය මත කවකටුව තබා එම දුරම ගෙන මුල් චාපය කැපෙන සේ තවත් චාපයක් අඳිමු.',
+      'A ලක්ෂ්‍යය හා චාප කැපුම් ලක්ෂ්‍යය යා කර සරල රේඛාවක් අඳිමු. ∠A = 60° වේ.',
+      'සරල දාරය මත කවකටුව තබා 7.5 cm දිගක් ගනිමු.',
+      'කවකටුව A මත තබා, ඇඳි රේඛාව මත එම දිග ලකුණු කර, එම කැපුම් ලක්ෂ්‍යය C ලෙස නම් කරමු.',
+      'සරල දාරය තබා C හා B යා කර ABC ත්‍රිකෝණය සම්පූර්ණ කරමු.',
+      '∠ACB සමච්ඡේදනය සඳහා C මත කවකටුව තබා CA, CB පාද කැපෙන සේ චාපයක් ඇඳ, එම කැපුම් ලක්ෂ්‍ය මත කවකටුව තබා ඉදිරියෙන් චාප දෙකක් කපා ගනිමු.',
+      'C ලක්ෂ්‍යය හා එම චාප කැපුණු ලක්ෂ්‍යය යා කරමු. එය ∠ACB හි කෝණ සමච්ඡේදකයයි.',
+      'සරල දාරය මත කවකටුව තබා 5 cm දුරක් මැන ගනිමු.',
+      'C ලක්ෂ්‍යය මත කවකටුව තබා CB පාදයේ එම දුර ලකුණු කර, එම ලක්ෂ්‍යය D ලෙස නම් කරමු.',
+      'කේන්ද්‍රය සොයා ගැනීම සඳහා D සිට CB ට ලම්බකයක් ඇඳමු. කවකටුව D මත තබා CB පාදය දෙපසින් කැපෙන සේ චාපයක් ඇඳ, එම කැපුම් මත තබා පාදයේ ඇතුළු පැත්තෙන් චාප දෙකක් කැපෙන සේ අඳිමු.',
+      'චාප කැපුණු ලක්ෂ්‍යය හා D යා කරන රේඛාව අඳිමු. එය කෝණ සමච්ඡේදකය කැපෙන ලක්ෂ්‍යය O ලෙස නම් කරමු.',
+      'කවකටුව O මත තබා D හරහා යන වෘත්තය අඳිමු. එය D දී CB පාදය ස්පර්ශ කරයි.',
+      'B මත කවකටුව තබා BD දුර ගෙන වෘත්තය කැපෙන සේ චාපයක් ඇඳ, එම ලක්ෂ්‍යය E ලෙස නම් කරමු.',
+      'E හා B යා කරමු. එය B හරහා යන අනෙක් ස්පර්ශකයයි.',
+      'B මත කවකටුව තබා BA, BE පාද කැපෙන සේ චාපයක් ඇඳ, එම දුරම ගෙන A මත තබා AB පාදය කැපෙන සේ චාපයක් අඳිමු.',
+      'BA හා BE පාද අතර චාප කැපුණු ලක්ෂ්‍ය දෙකේ දුර කවකටුවෙන් ගෙන, AB පාදයේ A හි චාපය කැපුණු ලක්ෂ්‍යයේ සිට එම චාපය කපමු.',
+      'A හා එම චාප කැපුම් ලක්ෂ්‍යය යා කරමු. එය දික් කළ BE පාදය කපන තැන P ලෙස නම් කරමු. ∠ABE ට සමාන ∠BAP, A මත පිටපත් වී ඇත. ඒ නිසා ABP සමද්විපාද ත්‍රිකෝණයකි.'
+    ];
+    function op(f) { ops.push({ t: TX[k++], s: f }); }
+    // 60 degrees at A
+    var r1 = 90, X = { x: A.x + r1, y: A.y }, Y60 = { x: A.x + r1 * Math.cos(Math.PI / 3), y: A.y - r1 * Math.sin(Math.PI / 3) };
+    var dir60 = { x: Math.cos(Math.PI / 3), y: -Math.sin(Math.PI / 3) };
+    // the bisector of C
+    var uCA = unitv(C, A), uCB = unitv(C, B), rc = 100, X1 = at(C, uCA, rc), X2 = at(C, uCB, rc);
+    var cc = dd(X1, X2), Rb = Math.max(cc * 0.8, 95), M = { x: (X1.x + X2.x) / 2, y: (X1.y + X2.y) / 2 }, dM = dd(M, C), hh = Math.sqrt(Rb * Rb - cc * cc / 4);
+    var Eb = { x: M.x + (M.x - C.x) / dM * hh, y: M.y + (M.y - C.y) / dM * hh };
+    var bd = unitv(C, Eb), Pab = at(C, bd, (A.y - C.y) / bd.y);
+    var D = at(C, uCB, 200), nrm = { x: -uCB.y, y: uCB.x };
+    var O = lineInt(D, nrm, C, bd), rO = dd(O, D);
+    var U1 = at(D, uCB, -70), U2 = at(D, uCB, 70), W = at(D, nrm, Math.sqrt(100 * 100 - 70 * 70));
+    var vBO = unitv(B, O), wv = { x: D.x - B.x, y: D.y - B.y }, dp = wv.x * vBO.x + wv.y * vBO.y;
+    var E = { x: B.x + 2 * dp * vBO.x - wv.x, y: B.y + 2 * dp * vBO.y - wv.y };
+    var th = Math.acos(((A.x - B.x) * (E.x - B.x) + (A.y - B.y) * (E.y - B.y)) / (dd(B, A) * dd(B, E))), sd = E.y > B.y ? 1 : -1;
+    var rr = 80, Z1 = at(B, unitv(B, A), rr), Z2 = at(B, unitv(B, E), rr), Z3 = { x: A.x + rr, y: A.y }, Yc = { x: A.x + rr * Math.cos(th), y: A.y + sd * rr * Math.sin(th) }, chord = dd(Z1, Z2);
+    var dA = { x: Math.cos(th), y: sd * Math.sin(th) }, uBE = unitv(B, E), P = lineInt(A, dA, B, uBE);
+    op(function () { return [sLine(A, B, [DL(A, 'A', -22, 24), DL(B, 'B', 22, 24)])]; });
+    op(function () { return arcBetween(A, r1, X, Y60, [dotOnly(X)]).concat(arcAt(X, r1, Y60, [dotOnly(Y60)])); });
+    op(function () { return [sLine(A, at(A, dir60, 335), [])]; });
+    op(function () { return [sMeasure(A, -Math.PI / 3, 300)]; });
+    op(function () { return arcAt(A, 300, C, [DL(C, 'C', -8, -24)]); });
+    op(function () { return [sLine(C, B, [])]; });
+    op(function () { return arcBetween(C, rc, X1, X2, [dotOnly(X1), dotOnly(X2)]).concat(arcAt(X1, Rb, Eb, [])).concat(arcAt(X2, Rb, Eb, [dotOnly(Eb)])); });
+    op(function () { return [sLine(C, Pab, [])]; });
+    op(function () { return [sMeasure(C, Math.atan2(uCB.y, uCB.x), 200)]; });
+    op(function () { return arcAt(C, 200, D, [DL(D, 'D', 24, 8)]); });
+    op(function () { var a = aOf(D, U2); return arcSegs(D, 70, a - 10, a + 190, [dotOnly(U1), dotOnly(U2)]).concat(arcAt(U1, 100, W, [])).concat(arcAt(U2, 100, W, [dotOnly(W)])); });
+    op(function () { return [sLine(D, O, [DL(O, 'O', -18, -18)])]; });
+    op(function () { var a = aOf(O, D); return arcSegs(O, rO, a, a + 360, []); });
+    op(function () { return arcAt(B, dd(B, D), E, [DL(E, 'E', -22, 16)]); });
+    op(function () { return [sLine(B, E, [])]; });
+    op(function () { return arcBetween(B, rr, Z1, Z2, [dotOnly(Z1), dotOnly(Z2)]).concat(arcBetween(A, rr, Z3, Yc, [dotOnly(Z3)])); });
+    op(function () {
+      var t0 = aOf(Z1, Z2) * DEG;
+      return [sCarry({ x: Z1.x, y: Z1.y, t: t0, R: chord }, 1500), sHold(900)].concat(arcAt(Z3, chord, Yc, [dotOnly(Yc)]));
+    });
+    op(function () { return [sLine(E, P, []), sLine(A, P, [DL(P, 'P', 0, 26)])]; });
+    return ops;
+  }
+  function typed(text, f) { showStep(text.slice(0, Math.floor(text.length * Math.min(1, f * 1.5)))); }
+  function runStep(n) {
+    if (busy || done !== n - 1 || mode !== 'demo') return;
+    busy = true; showQ = false; rulerOn = false; protOn = false; pencil = null; curCol = colOf(n);
+    var text = OPS[n - 1].t, segs = OPS[n - 1].s(), starts = [], tot = 0, idx = -1, t0 = performance.now();
+    segs.forEach(function (s) { starts.push(tot); tot += s.dur; });
+    sfx.on(); sync();
+    function f(now) {
+      var el_ = Math.max(0, now - t0), i = 0;
+      typed(text, el_ / tot);
+      while (i < segs.length - 1 && el_ >= starts[i] + segs[i].dur) i++;
+      while (idx < i) {
+        if (idx >= 0) { if (segs[idx].update) segs[idx].update(1); if (segs[idx].exit) segs[idx].exit(); }
+        idx++; if (segs[idx].enter) segs[idx].enter();
+      }
+      var k = clamp((el_ - starts[i]) / segs[i].dur, 0, 1);
+      if (segs[i].update) segs[i].update(k);
+      render();
+      if (el_ < tot) { raf = requestAnimationFrame(f); return; }
+      if (segs[idx].update) segs[idx].update(1);
+      if (segs[idx].exit) segs[idx].exit();
+      busy = false; done = n;
+      if (n === OPS.length) { compassOn = false; rulerOn = false; showStep(text + '\n\n' + DONE_T); sfx.done(); } else showStep(text);
+      sync();
+    }
+    raf = requestAnimationFrame(f);
+  }
+  stepBtns.forEach(function (b, i) { b.addEventListener('click', function () { runStep(i + 1); }); });
+  function resetAll() {
+    cancelAnimationFrame(raf); sfx.scratchStop(); clearBoard();
+    done = 0; busy = false; showQ = true;
+    rulerOn = false; pencil = null; compassOn = false; letterMode = false; dotMode = false; protOn = false;
+    pr.x = PR0.x; pr.y = PR0.y; pr.a = 0;
+    r.x = R0.x; r.y = R0.y; r.a = 0; cp.x = 330; cp.y = 200; cp.t = 0; cp.R = 120;
+    OPS = buildOps();
+    paintSay(); sfx.reset(); sync();
+  }
+  resetBtn.addEventListener('click', resetAll);
+  mDemo.addEventListener('click', function () { if (busy || mode === 'demo') return; mode = 'demo'; resetAll(); });
+  mFree.addEventListener('click', function () { if (busy || mode === 'free') return; mode = 'free'; resetAll(); });
+  qBtn.addEventListener('click', function () { if (busy) return; showQ = true; paintSay(); });
+  // ---- marks for the free drawing: every step has its own small tick or cross
+  var checkBtn = el('checkBtn');
+  function clearMarks() { while (marksG.firstChild) marksG.removeChild(marksG.firstChild); }
+  function addMark(x, y, ok, pts) {
+    x = clamp(x, 16, 684); y = clamp(y, 16, 578);
+    var g = mk('g', { transform: 'translate(' + x + ' ' + y + ')' }, marksG);
+    mk('circle', { r: 10, 'class': ok ? 'm-ok' : 'm-bad' }, g);
+    mk('path', { d: ok ? 'M-5 0L-1.5 4L5 -4' : 'M-4 -4L4 4M4 -4L-4 4', fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    if (ok) { var tx = mk('text', { x: 15, y: 1, 'class': 'm-pts' }, g); tx.textContent = '+' + pts; }
+  }
+  function showBadge(ok) {
+    var x = 640, y = 60, bb = null;
+    try { bb = drawn.getBBox(); } catch (e) {}
+    if (bb && bb.width > 0) { x = clamp(bb.x + bb.width + 40, 40, 660); y = clamp(bb.y + bb.height / 2, 40, 554); }
+    badge.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    el('bCirc').setAttribute('class', ok ? 'b-ok' : 'b-bad');
+    el('bMark').setAttribute('d', ok ? 'M-12 1L-4 10L13 -9' : 'M-10 -10L10 10M10 -10L-10 10');
+    badge.removeAttribute('display');
+  }
+  function labelNear(ch, x, y) {
+    var ts = drawn.querySelectorAll('text');
+    for (var i = 0; i < ts.length; i++)
+      if (ts[i].textContent === ch && Math.hypot(+ts[i].getAttribute('x') - x, +ts[i].getAttribute('y') - y) < 48) return true;
+    return false;
+  }
+  function within1mm(px, cm) { return Math.abs(Math.round(px / MM) - Math.round(cm * 10)) <= 1; }
+  function segLen(s) { return Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y); }
+  function allLines() {
+    return Array.prototype.map.call(drawn.querySelectorAll('line'), function (l) {
+      return { a: { x: +l.getAttribute('x1'), y: +l.getAttribute('y1') }, b: { x: +l.getAttribute('x2'), y: +l.getAttribute('y2') } };
+    }).filter(function (s) { return segLen(s) >= 4; });
+  }
+  function acute(s, t) {
+    var a1 = Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x), a2 = Math.atan2(t.b.y - t.a.y, t.b.x - t.a.x);
+    var d = Math.abs(a1 - a2) % Math.PI; d = Math.min(d, Math.PI - d);
+    return d * 180 / Math.PI;
+  }
+  function distLine(p, s) { return Math.abs((s.b.x - s.a.x) * (s.a.y - p.y) - (s.a.x - p.x) * (s.b.y - s.a.y)) / segLen(s); }
+  function alongSeg(p, s) { return ((p.x - s.a.x) * (s.b.x - s.a.x) + (p.y - s.a.y) * (s.b.y - s.a.y)) / segLen(s); }
+  function touches(p, s, tol) { var t = alongSeg(p, s); return t >= -tol && t <= segLen(s) + tol; }
+  function firstWithLen(lines, cm) { for (var i = 0; i < lines.length; i++) if (within1mm(segLen(lines[i]), cm)) return lines[i]; return null; }
+  function sideOf(X, Y, p) { return Math.sign((Y.x - X.x) * (p.y - X.y) - (Y.y - X.y) * (p.x - X.x)) || 1; }
+  var ANG = 3.5, POS = 12, MINL = 40;
+  function circleCands(P, tol) {
+    var arcs = drawn.querySelectorAll('path.arc'), out = [];
+    Array.prototype.forEach.call(arcs, function (a) {
+      var c = { x: +a.getAttribute('data-cx'), y: +a.getAttribute('data-cy'), r: +a.getAttribute('data-r'), sweep: 0 };
+      if (Math.hypot(c.x - P.x, c.y - P.y) > tol) return;
+      Array.prototype.forEach.call(arcs, function (b) {
+        if (Math.abs(+b.getAttribute('data-cx') - c.x) < 4 && Math.abs(+b.getAttribute('data-cy') - c.y) < 4 && Math.abs(+b.getAttribute('data-r') - c.r) < 4) c.sweep += +b.getAttribute('data-sweep') || 0;
+      });
+      if (c.sweep >= 340 * Math.PI / 180) out.push(c);
+    });
+    return out;
+  }
+  checkBtn.addEventListener('click', function () {
+    if (mode !== 'free' || busy) return;
+    function stopMsg(m_) { fb = m_; sfx.bad(); paintSay(); }
+    var lines = allLines();
+    if (!lines.length) return stopMsg('මුලින් ත්‍රිකෝණය අඳින්න.');
+    var its = [];
+    function item(pts, ok, atp) { its.push({ pts: pts, ok: !!ok, at: atp }); }
+    function plus(p, x, y) { return p ? { x: p.x + x, y: p.y + y } : null; }
+    function mid(p, q) { return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; }
+    function near(p, q, tol) { return p && q && Math.hypot(p.x - q.x, p.y - q.y) <= tol; }
+    var dotsAll = Array.prototype.map.call(drawn.querySelectorAll('circle.dot'), function (c) { return { x: +c.getAttribute('cx'), y: +c.getAttribute('cy') }; });
+    function around(l, cm) { return Math.abs(Math.round(segLen(l) / MM) - Math.round(cm * 10)) <= 6; }
+    var lAB = firstWithLen(lines, 8) || lines.filter(function (l) { return around(l, 8); })[0] || null, lAC = null, Pa = null, Pb = null, Pc = null, lBC = null, angOk = false, u1, u2;
+    if (lAB) {
+      lines.filter(function (l) { return l !== lAB && around(l, 7.5); }).sort(function (x, y) { return +within1mm(segLen(y), 7.5) - +within1mm(segLen(x), 7.5); }).forEach(function (l) {
+        [lAB.a, lAB.b].forEach(function (p) { [l.a, l.b].forEach(function (q) {
+          if (!lAC && near(p, q, 12)) { lAC = l; Pa = mid(p, q); Pb = (p === lAB.a ? lAB.b : lAB.a); Pc = (q === l.a ? l.b : l.a); }
+        }); });
+      });
+    }
+    var tri = !!(Pa && Pb && Pc);
+    if (tri) {
+      u1 = unitv(Pa, Pb); u2 = unitv(Pa, Pc);
+      angOk = Math.abs(Math.acos(Math.max(-1, Math.min(1, u1.x * u2.x + u1.y * u2.y))) * 180 / Math.PI - 60) <= ANG;
+      lBC = lines.filter(function (l) { return l !== lAB && l !== lAC && ((near(l.a, Pb, 12) && near(l.b, Pc, 12)) || (near(l.b, Pb, 12) && near(l.a, Pc, 12))); })[0] || null;
+    }
+    // i
+    item(6, lAB && within1mm(segLen(lAB), 8), lAB ? plus(mid(lAB.a, lAB.b), 0, 28) : null);
+    item(6, lAC && within1mm(segLen(lAC), 7.5), lAC ? plus(mid(lAC.a, lAC.b), -28, 0) : null);
+    item(4, lBC, lBC ? plus(mid(lBC.a, lBC.b), 28, 0) : null);
+    var b60 = tri ? (function () { var s = { x: u1.x + u2.x, y: u1.y + u2.y }, l = Math.hypot(s.x, s.y) || 1; return { x: s.x / l, y: s.y / l }; })() : null;
+    item(8, tri && angOk, tri ? at(Pa, b60, 34) : null);
+    [['A', Pa, -22, 26], ['B', Pb, 22, 26], ['C', Pc, 0, -26]].forEach(function (q) {
+      item(2, tri && labelNear(q[0], q[1].x, q[1].y), tri ? plus(q[1], q[2], q[3]) : null);
+    });
+    var tl = [lAB, lAC, lBC];
+    function hitLines(V, dir, skip) {
+      var want = { a: V, b: at(V, dir, 100) };
+      return lines.filter(function (l) { return tl.indexOf(l) < 0 && skip.indexOf(l) < 0 && segLen(l) >= MINL && acute(l, want) <= ANG && distLine(V, l) <= POS && touches(V, l, 10); });
+    }
+    var bis, D, nrm, O, rO, E, th, sg, dA, uBE, P, bisL = [];
+    if (tri) {
+      var uCA = unitv(Pc, Pa), uCB = unitv(Pc, Pb), s0 = { x: uCA.x + uCB.x, y: uCA.y + uCB.y }, l0 = Math.hypot(s0.x, s0.y) || 1;
+      bis = { x: s0.x / l0, y: s0.y / l0 };
+      D = at(Pc, uCB, 200);
+      nrm = { x: -uCB.y, y: uCB.x }; if (nrm.x * (Pa.x - Pc.x) + nrm.y * (Pa.y - Pc.y) < 0) nrm = { x: -nrm.x, y: -nrm.y };
+      O = lineInt(D, nrm, Pc, bis); rO = dd(O, D);
+      var vBO = unitv(Pb, O), wv = { x: D.x - Pb.x, y: D.y - Pb.y }, dp = wv.x * vBO.x + wv.y * vBO.y;
+      E = { x: Pb.x + 2 * dp * vBO.x - wv.x, y: Pb.y + 2 * dp * vBO.y - wv.y };
+      th = Math.acos(Math.max(-1, Math.min(1, ((Pa.x - Pb.x) * (E.x - Pb.x) + (Pa.y - Pb.y) * (E.y - Pb.y)) / (dd(Pb, Pa) * dd(Pb, E)))));
+      sg = sideOf(Pa, Pb, E);
+      var ua = unitv(Pa, Pb), ph = sg * th;
+      dA = { x: Math.cos(ph) * ua.x - Math.sin(ph) * ua.y, y: Math.sin(ph) * ua.x + Math.cos(ph) * ua.y };
+      uBE = unitv(Pb, E); P = lineInt(Pa, dA, Pb, uBE);
+      bisL = hitLines(Pc, bis, []);
+    }
+    // ii
+    item(12, tri && bisL.length > 0, tri ? at(Pc, bis, 44) : null);
+    // iii
+    item(4, tri && dotsAll.some(function (d) { return near(d, D, 10); }), tri ? plus(D, 16, -16) : null);
+    item(2, tri && labelNear('D', D.x, D.y), tri ? plus(D, -26, 8) : null);
+    var cc = tri ? circleCands(O, 10) : [], cOk = cc.length > 0, rOk = cc.some(function (c) { return Math.abs(c.r - rO) <= 6; });
+    item(8, cOk, tri ? plus(O, -26, 6) : null);
+    item(8, rOk, tri ? plus(O, rO * Math.cos(-0.9), rO * Math.sin(-0.9)) : null);
+    item(3, tri && labelNear('O', O.x, O.y), tri ? plus(O, 18, 24) : null);
+    // iv
+    var tanL = tri ? hitLines(Pb, uBE, bisL) : [];
+    item(12, tri && tanL.length > 0, tri ? at(Pb, uBE, 46) : null);
+    item(4, tri && labelNear('E', E.x, E.y), tri ? plus(E, 24, 22) : null);
+    // v
+    var aL = tri ? hitLines(Pa, dA, bisL) : [];
+    item(10, tri && aL.length > 0, tri ? at(Pa, dA, 46) : null);
+    var reach = 0;
+    if (tri) lines.forEach(function (l) {
+      if (tl.indexOf(l) >= 0 || acute(l, { a: Pb, b: E }) > ANG || distLine(Pb, l) > POS) return;
+      [l.a, l.b].forEach(function (p) { reach = Math.max(reach, (p.x - Pb.x) * uBE.x + (p.y - Pb.y) * uBE.y); });
+    });
+    item(4, tri && reach >= dd(Pb, P) - 12, tri ? plus(at(Pb, uBE, (dd(Pb, P) + dd(Pb, E)) / 2), 18, 0) : null);
+    item(3, tri && labelNear('P', P.x, P.y), tri ? plus(P, 24, 22) : null);
+    var earned = its.reduce(function (a, it) { return a + (it.ok ? it.pts : 0); }, 0);
+    clearMarks();
+    its.forEach(function (it) { if (it.at) addMark(it.at.x, it.at.y, it.ok, it.pts); });
+    fb = earned;
+    if (earned === 100) sfx.good(); else sfx.bad();
+    showBadge(earned === 100);
+    paintSay(); sync();
+  });
+
+  OPS = buildOps(); paintSay();
+
+  // ---- tools
+  rulerBtn.addEventListener('click', function () {
+    rulerOn = !rulerOn;
+    if (!rulerOn) pencil = null;
+    if (rulerOn) sfx.on(); else sfx.off();
+    render();
+  });
+  pencilBtn.addEventListener('click', function () {
+    if (pencil) { pencil = null; sfx.off(); }
+    else { rulerOn = true; pencil = { s: 0 }; letterMode = false; dotMode = false; sfx.on(); }
+    render();
+  });
+  compassBtn.addEventListener('click', function () {
+    compassOn = !compassOn;
+    if (compassOn) { letterMode = false; dotMode = false; sfx.on(); icHold = true; icShow(true); clearTimeout(icTimer); icTimer = setTimeout(function () { icHold = false; icShow(false); }, 2600); } else { sfx.off(); icHold = false; icShow(false); }
+    render();
+  });
+  protBtn.addEventListener('click', function () {
+    protOn = !protOn;
+    if (protOn) sfx.on(); else sfx.off();
+    render();
+  });
+  // the three little signs of the compass only show when the pointer comes close to it
+  function icShow(v) { icons.forEach(function (g) { g.classList.toggle('show', v); }); }
+  function segDist(p, a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+    var t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / l2, 0, 1);
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  }
+  function nearCompass(p) {
+    var g = compassGeom(), tip = g.tip, hg = g.hinge;
+    var ux = (hg.x - tip.x) / CL, uy = (hg.y - tip.y) / CL;
+    var pTop = { x: tip.x + ux * PL, y: tip.y + uy * PL };
+    return Math.min(segDist(p, hg, pTop), segDist(p, hg, { x: cp.x, y: cp.y }), Math.hypot(p.x - hg.x, p.y - hg.y) - 10) < 46;
+  }
+  svg.addEventListener('pointermove', function (e) {
+    if (!compassOn || drag) return;
+    icShow(icHold || nearCompass(toSvg(e)));
+  });
+  svg.addEventListener('pointerleave', function () { if (!drag && !icHold) icShow(false); });
+  letterBtn.addEventListener('click', function () { letterMode = !letterMode; dotMode = false; if (letterMode) sfx.on(); render(); });
+  dotBtn.addEventListener('click', function () { dotMode = !dotMode; letterMode = false; if (dotMode) sfx.on(); render(); });
+  letterSel.addEventListener('change', function () { letterMode = true; dotMode = false; sfx.letter(); render(); });
+  undoBtn.addEventListener('click', function () {      // the eraser: rubs out the last thing drawn
+    if (drawn.lastElementChild) { drawn.removeChild(drawn.lastElementChild); sfx.off(); }
+  });
+
+  svg.addEventListener('pointerdown', function (e) {
+    if (!(letterMode || dotMode) || e.button > 0) return;
+    var p = toSvg(e);
+    if (dotMode) { mk('circle', { cx: p.x, cy: p.y, r: 3.5, 'class': 'dot' }, drawn); sfx.letter(); return; }
+    var t = mk('text', { x: p.x, y: p.y, 'class': 'letter' }, drawn);
+    t.textContent = letterSel.value;
+    sfx.letter();
+  });
+
+  // ---- dragging
+  function snap15(a) {
+    var d = a * 180 / Math.PI, k = Math.round(d / 15) * 15;
+    return Math.abs(d - k) < 1.5 ? k * Math.PI / 180 : a;
+  }
+  function turn(raw) {
+    var s = snap15(raw);
+    if (s !== raw) { if (s !== snapLast) sfx.tick(); snapLast = s; } else snapLast = null;
+    return s;
+  }
+  function beginDrag(d) {
+    drag = d;
+    if (d.kind === 'draw' || d.kind === 'c-draw') sfx.scratchStart();
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+  function endDrag() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    drag = null;
+    sfx.scratchStop();
+  }
+  rbody.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    beginDrag({ kind: 'move', id: e.pointerId, p0: toSvg(e), x0: r.x, y0: r.y });
+  });
+  handle.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    var p = toSvg(e);
+    beginDrag({ kind: 'turn', id: e.pointerId, ang0: Math.atan2(p.y - r.y, p.x - r.x), a0: r.a });
+  });
+  pbody.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    beginDrag({ kind: 'p-move', id: e.pointerId, p0: toSvg(e), x0: pr.x, y0: pr.y });
+  });
+  phandle.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    var p = toSvg(e);
+    beginDrag({ kind: 'p-turn', id: e.pointerId, ang0: Math.atan2(p.y - pr.y, p.x - pr.x), a0: pr.a });
+  });
+  function pencilLocal(e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(pencilG.getScreenCTM().inverse());
+  }
+  pencilG.addEventListener('pointermove', function (e) {
+    if (drag) return;
+    pencilG.style.cursor = pencilLocal(e).y > -34 ? 'crosshair' : 'grab';
+  });
+  pencilG.addEventListener('pointerdown', function (e) {
+    if (!pencil || e.button > 0) return;
+    e.preventDefault();
+    var tip = pencilLocal(e).y > -34, p = toSvg(e);
+    var d = { kind: tip ? 'draw' : 'slide', id: e.pointerId, s0: pencil.s, proj0: worldToRuler(p.x, p.y).x, last: p };
+    if (tip) {
+      var a = rulerToWorld(pencil.s, -1);
+      d.line = mk('line', { x1: a.x, y1: a.y, x2: a.x, y2: a.y, 'class': 'stroke-line' }, drawn);
+    }
+    beginDrag(d);
+  });
+
+  function startCompassDrag(kind, e) {
+    if (e.button > 0) return;
+    e.preventDefault();
+    var p = toSvg(e);
+    var d = { kind: kind, id: e.pointerId, p0: p, x0: cp.x, y0: cp.y, last: p };
+    if (kind === 'c-spread') {
+      var g = compassGeom();
+      var ux = (g.hinge.x - g.tip.x) / CL, uy = (g.hinge.y - g.tip.y) / CL;
+      var f = clamp(1 - ((p.x - g.tip.x) * ux + (p.y - g.tip.y) * uy) / CL, 0, 1);
+      d.k = (1 + f) / 2;
+      d.R0 = cp.R;
+      d.al0 = (p.x - cp.x) * Math.cos(cp.t) + (p.y - cp.y) * Math.sin(cp.t);
+    } else if (kind === 'c-rot' || kind === 'c-draw') {
+      d.prev = Math.atan2(p.y - cp.y, p.x - cp.x);
+      if (kind === 'c-draw') {
+        var tp = compassGeom().tip;
+        d.path = mk('path', { d: 'M' + tp.x.toFixed(2) + ' ' + tp.y.toFixed(2), 'class': 'arc',
+          'data-cx': cp.x.toFixed(2), 'data-cy': cp.y.toFixed(2), 'data-r': cp.R.toFixed(2), 'data-sweep': 0 }, drawn);
+        d.moved = false; d.sweep = 0;
+      }
+    }
+    beginDrag(d);
+  }
+  [cNeedleHit, cHinge, cKnob].forEach(function (e) {
+    e.addEventListener('pointerdown', function (ev) { startCompassDrag('c-move', ev); });
+  });
+  cArmHit.addEventListener('pointerdown', function (e) { startCompassDrag('c-spread', e); });
+  cTopHit.addEventListener('pointerdown', function (e) { startCompassDrag('c-rot', e); });
+  cTipHit.addEventListener('pointerdown', function (e) { startCompassDrag('c-draw', e); });
+
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = toSvg(e);
+    if (drag.kind.indexOf('c-') === 0) icShow(true);
+    switch (drag.kind) {
+      case 'move':
+        r.x = clamp(drag.x0 + p.x - drag.p0.x, 0, 700);
+        r.y = clamp(drag.y0 + p.y - drag.p0.y, 0, 594);
+        break;
+      case 'turn':
+        var d = Math.atan2(p.y - r.y, p.x - r.x) - drag.ang0;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        r.a = turn(drag.a0 + d);
+        break;
+      case 'p-move':
+        pr.x = clamp(drag.x0 + p.x - drag.p0.x, 0, 700);
+        pr.y = clamp(drag.y0 + p.y - drag.p0.y, 0, 594);
+        break;
+      case 'p-turn':
+        var dp = Math.atan2(p.y - pr.y, p.x - pr.x) - drag.ang0;
+        dp = Math.atan2(Math.sin(dp), Math.cos(dp));
+        pr.a = turn(drag.a0 + dp);
+        break;
+      case 'slide':
+      case 'draw':
+        var proj = worldToRuler(p.x, p.y).x;
+        pencil.s = clamp(drag.s0 + proj - drag.proj0, 0, SMAX);
+        if (drag.kind === 'draw') {
+          var a = rulerToWorld(drag.s0, -1), b = rulerToWorld(pencil.s, -1);
+          setLine(drag.line, a, b);
+          sfx.level(Math.min(0.2, Math.hypot(p.x - drag.last.x, p.y - drag.last.y) * 0.03));
+          drag.last = p;
+          clearTimeout(quiet); quiet = setTimeout(function () { sfx.level(0); }, 70);
+        }
+        break;
+      case 'c-move':
+        cp.x = clamp(drag.x0 + p.x - drag.p0.x, 0, 700);
+        cp.y = clamp(drag.y0 + p.y - drag.p0.y, 0, 594);
+        break;
+      case 'c-spread':
+        var al = (p.x - cp.x) * Math.cos(cp.t) + (p.y - cp.y) * Math.sin(cp.t);
+        cp.R = clamp(drag.R0 + (al - drag.al0) / drag.k, RMIN, RMAX);
+        break;
+      case 'c-rot':
+      case 'c-draw':
+        var ang = Math.atan2(p.y - cp.y, p.x - cp.x);
+        var da = Math.atan2(Math.sin(ang - drag.prev), Math.cos(ang - drag.prev));
+        drag.prev = ang;
+        if (da === 0) break;
+        cp.t += da;
+        if (drag.kind === 'c-draw') {
+          var tp = compassGeom().tip;
+          drag.path.setAttribute('d', drag.path.getAttribute('d') + 'A' + cp.R.toFixed(2) + ' ' + cp.R.toFixed(2) + ' 0 0 ' + (da > 0 ? 1 : 0) + ' ' + tp.x.toFixed(2) + ' ' + tp.y.toFixed(2));
+          drag.moved = true;
+          drag.sweep += Math.abs(da);
+          drag.path.setAttribute('data-sweep', drag.sweep);
+          sfx.level(Math.min(0.2, Math.abs(da) * cp.R * 0.03));
+          clearTimeout(quiet); quiet = setTimeout(function () { sfx.level(0); }, 70);
+        }
+        break;
+    }
+    render();
+  }
+  function onUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.kind === 'draw') {
+      var l = drag.line;
+      if (Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value) < 1.5) l.remove();
+    } else if (drag.kind === 'c-draw' && !drag.moved) {
+      drag.path.remove();
+    }
+    endDrag();
+    if (compassOn && !icHold) icShow(nearCompass(toSvg(e)));
+    render();
+  }
+
+  soundBtn.setAttribute('aria-pressed', String(sfx.isOn()));
+  soundBtn.addEventListener('click', function () {
+    var v = !sfx.isOn();
+    sfx.setOn(v);
+    soundBtn.setAttribute('aria-pressed', String(v));
+    if (v) sfx.on();
+  });
+
+
+  sync();
+})();
+</script>

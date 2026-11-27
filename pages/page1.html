@@ -1,0 +1,630 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>සරල රේඛා ඇඳීම</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Serif+Sinhala:wght@700&display=swap">
+<style>
+/* Same 900x650 tin box as the compass box: title strip on top (56px), graph paper on the left (700px), a 200px side panel on the right. */
+:root {
+  --font-display: "Noto Serif Sinhala", Georgia, serif;
+  --font-body: "Noto Sans Sinhala", "Noto Sans", system-ui, sans-serif;
+  --font-num: "Inter", system-ui, sans-serif;
+
+  --bg: #dde3e0;
+  --tin: #2b4640;
+  --tin-fg: #f1f3ee;
+  --tray: #eef1ee;
+  --tray-fg: #1d2b28;
+  --muted: #566762;
+  --edge: #b8c3be;
+  --paper: #fbfcfb;
+  --grid: #e3e9e6;
+  --accent: #d4552a;
+  --accent-soft: #f6ddd2;
+  --line-black: black;
+  --say-bg: #161b1a;
+  --say-fg: #f6d84c;
+
+  --ruler-fill: rgba(110, 185, 210, 0.55);
+  --ruler-edge: #3b87a0;
+  --tick: #173642;
+
+  --wood: #e9c89a;
+  --pen-a: #f3c935;
+  --pen-b: #d9a516;
+  --pen-c: #e8b82a;
+  --ferrule: #b3b9bd;
+  --eraser: #e88f9a;
+  --pen-line: #6a4d10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1513;
+    --tin: #1b2f2a;
+    --tin-fg: #e9efe9;
+    --tray: #18211f;
+    --tray-fg: #e3eae6;
+    --muted: #93a39d;
+    --edge: #2e3d39;
+    --paper: #1e2725;
+    --grid: #28332f;
+    --accent: #ee7a4c;
+    --accent-soft: #3a2a23;
+    --line-red: #ff6b5f;
+    --ruler-fill: rgba(110, 180, 205, 0.32);
+    --ruler-edge: #6fb4cc;
+    --tick: #dff3fa;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1513;
+  --tin: #1b2f2a;
+  --tin-fg: #e9efe9;
+  --tray: #18211f;
+  --tray-fg: #e3eae6;
+  --muted: #93a39d;
+  --edge: #2e3d39;
+  --paper: #1e2725;
+  --grid: #28332f;
+  --accent: #ee7a4c;
+  --accent-soft: #3a2a23;
+  --line-red: #ff6b5f;
+  --ruler-fill: rgba(110, 180, 205, 0.32);
+  --ruler-edge: #6fb4cc;
+  --tick: #dff3fa;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tray-fg);
+  font-family: var(--font-body);
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+#scaler { width: 900px; height: 650px; margin: 0 auto; }
+#box {
+  width: 900px;
+  height: 650px;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--edge), 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+#top {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--tin);
+  color: var(--tin-fg);
+}
+#top h1 { margin: 0; font: 700 22px/1.15 var(--font-display); letter-spacing: 0.01em; }
+#top p { margin: 2px 0 0; font: 400 13px/1.3 var(--font-body); opacity: 0.88; }
+.snd { margin-left: auto; flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px; background: transparent; color: var(--tin-fg); cursor: pointer; }
+.snd svg { width: 22px; height: 22px; }
+.snd .mute { display: none; }
+.snd[aria-pressed="false"] .mute { display: block; }
+.snd[aria-pressed="false"] .wave { display: none; }
+.snd:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+
+#main { height: 594px; display: flex; position: relative; }
+
+#paper {
+  flex: none;
+  display: block;
+  width: 700px;
+  height: 594px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.paper-bg { fill: var(--paper); }
+.grid-fill { fill: url(#grid); }
+.grid-line { fill: none; stroke: var(--grid); stroke-width: 1; }
+
+.ab-line { stroke: var(--line-black); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.ab-tick { stroke: var(--line-black); stroke-width: 2; stroke-linecap: round; fill: none; }
+.ab-label { fill: var(--line-black); font: 500 24px var(--font-num); text-anchor: middle; }
+
+.r-body { fill: var(--ruler-fill); stroke: var(--ruler-edge); stroke-width: 1; cursor: move; }
+.tick { fill: none; stroke: var(--tick); }
+.t-cm { stroke-width: 1.5; }
+.t-half { stroke-width: 1.2; }
+.t-mm { stroke-width: 1; }
+.num { fill: var(--tick); font: 500 12px var(--font-num); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.unit { fill: var(--tick); font: 400 10px var(--font-body); text-anchor: middle; }
+.ruler-static { pointer-events: none; }
+.pivot { fill: var(--accent); stroke: var(--paper); stroke-width: 1.2; }
+#handle { cursor: grab; }
+.handle-disc { fill: var(--accent); stroke: var(--paper); stroke-width: 1.5; }
+.handle-arc { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.handle-head { fill: #fff; }
+#ruler.locked #rbody { pointer-events: none; cursor: default; }
+#ruler.locked #handle { display: none; }
+
+#pencil { pointer-events: none; }
+.wood { fill: var(--wood); stroke: var(--pen-line); stroke-width: 0.6; stroke-linejoin: round; }
+.lead { fill: var(--line-black); }
+.pen-band { fill: var(--line-black); }
+.facet-l { fill: var(--pen-b); }
+.facet-m { fill: var(--pen-a); }
+.facet-r { fill: var(--pen-c); }
+.pen-outline { stroke: var(--pen-line); stroke-width: 0.7; fill: none; }
+.ferrule { fill: var(--ferrule); stroke: var(--pen-line); stroke-width: 0.5; }
+.ferrule-line { stroke: var(--pen-line); stroke-width: 0.5; opacity: 0.6; }
+.eraser { fill: var(--eraser); stroke: var(--pen-line); stroke-width: 0.5; }
+
+#tray {
+  flex: none;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--tray);
+  border-left: 1px solid var(--edge);
+  overflow-y: auto;
+}
+#tray h2 {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+  font: 700 18px/1.3 var(--font-display);
+}
+#say {
+  box-sizing: border-box;
+  min-height: 170px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--say-bg);
+  color: var(--say-fg);
+  font: 400 15px/1.75 var(--font-body);
+}
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--tray-fg);
+  font: 600 14.5px/1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tool + .tool { margin-top: 8px; }
+.tool svg { width: 26px; height: 26px; flex: none; }
+.tool[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tool:disabled { opacity: 0.5; cursor: default; }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Phones and tablets: the board fills the width, the panel moves underneath. */
+@media (max-width: 931px) {
+  body { padding-block: 12px; }
+  #scaler { width: 100% !important; height: auto !important; }
+  #box { width: 100%; height: auto; transform: none !important; }
+  #main { flex-direction: column; height: auto; }
+  #paper { width: 100%; height: auto; aspect-ratio: 700 / 594; }
+  #tray { width: 100%; border-left: 0; border-top: 1px solid var(--edge); overflow: visible; }
+  #say { min-height: 120px; }
+  #top { padding: 0 16px; }
+  #top h1 { font-size: 19px; }
+  #top p { font-size: 12px; }
+  .num { font-size: 15px; }
+  .unit { font-size: 13px; }
+}
+</style>
+
+<div id="scaler">
+  <div id="box">
+    <header id="top">
+      <div>
+        <h1>සරල රේඛා ඇඳීම</h1>
+        <p>6 cm දිග AB සරල රේඛා ඛණ්ඩය අඳිමු.</p>
+      </div>
+      <button class="snd" id="soundBtn" type="button" aria-pressed="true" aria-label="ශබ්දය" title="ශබ්දය"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path class="wave" d="M15.7 8.8a4.6 4.6 0 0 1 0 6.4M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </header>
+    <div id="main">
+      <svg id="paper" width="700" height="594" viewBox="0 0 700 594" role="img" aria-label="ඇඳීමේ පුවරුව">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path class="grid-line" d="M40 0H0V40"/>
+          </pattern>
+        </defs>
+        <rect class="paper-bg" width="700" height="594"/>
+        <rect class="grid-fill" width="700" height="594"/>
+
+        <g id="drawn">
+          <line id="ab" class="ab-line" display="none"/>
+          <g id="marks" display="none">
+            <path class="ab-tick" d="M150 239V259M390 239V259"/>
+            <text class="ab-label" x="150" y="228">A</text>
+            <text class="ab-label" x="390" y="228">B</text>
+          </g>
+        </g>
+
+        <g id="ruler" display="none">
+          <rect id="rbody" class="r-body" x="-12" y="0" width="504" height="54" rx="3"/>
+          <g id="ticks" class="ruler-static"></g>
+          <text class="unit ruler-static" x="240" y="49">සෙ.මී.</text>
+          <circle class="pivot ruler-static" cx="0" cy="0" r="3.5"/>
+          <g id="handle" transform="translate(506 27)">
+            <circle r="26" fill="transparent"/>
+            <circle class="handle-disc" r="13"/>
+            <path class="handle-arc" d="M2.75 -4.76A5.5 5.5 0 1 1 -5.17 -1.88"/>
+            <path class="handle-head" d="M-3.97 -5.17L-7.61 -2.77L-2.73 -0.99Z"/>
+          </g>
+        </g>
+
+        <g id="pencil" display="none">
+          <path class="wood" d="M0 0L-7 -22H7Z"/>
+          <path class="lead" d="M0 0L-2.6 -8.3H2.6Z"/>
+          <rect class="facet-l" x="-7" y="-78" width="4.7" height="56"/>
+          <rect class="facet-m" x="-2.3" y="-78" width="4.6" height="56"/>
+          <rect class="facet-r" x="2.3" y="-78" width="4.7" height="56"/>
+          <rect class="pen-outline" x="-7" y="-78" width="14" height="56"/>
+          <rect class="pen-band" x="-7" y="-32" width="14" height="5"/>
+          <rect class="ferrule" x="-7" y="-86" width="14" height="8"/>
+          <path class="ferrule-line" d="M-7 -83H7M-7 -81H7"/>
+          <rect class="eraser" x="-7" y="-98" width="14" height="12" rx="3"/>
+        </g>
+      </svg>
+
+      <aside id="tray">
+        <h2>උපදෙස්</h2>
+        <div id="say" aria-live="polite" style="overflow-y:scroll; box-sizing:border-box;height:80px;font-size:12px;" ></div>
+        <button class="tool" id="drawBtn" type="button">
+          <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 22l1.6-5.2L18 4.4a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L9.2 20.4z"/>
+            <path d="M15.6 6.8l3.6 3.6"/>
+          </svg>
+          අඳින්න
+        </button>
+        <button class="tool" id="rulerBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="8" width="23" height="10" rx="1.5"/>
+            <path d="M5.5 8v4M9.5 8v3M13.5 8v5M17.5 8v3M21.5 8v4"/>
+          </svg>
+          <span id="rulerLabel">සරල දාරය ගන්න</span>
+        </button>
+        <button class="tool" id="resetBtn" type="button">
+          <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 13a8 8 0 1 0 2.6-5.9"/>
+            <path d="M5 4.5v4.6h4.6"/>
+          </svg>
+          නැවත
+        </button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NSV = 'http://www.w3.org/2000/svg';
+  var U = 40;                         // px per cm on the ruler
+  var LEN = 6 * U;                    // the line AB is 6 cm
+  var LINE_X = 150, LINE_Y = 250;     // 0 mark of the ruler while it draws, and its top edge
+  var LEAN_DEG = 25;
+  var DRAW_MS = 3600;
+
+  var TEXT_IDLE = 'අඳින්න බොත්තම ඔබා, කෝදුව දිගේ රේඛාව අඳින හැටි බලන්න.';
+  var TEXT_DRAW = 'කෝදුවේ 0 සිට 6 දක්වා රේඛාව ඇඳ AB ලෙස නම්කරන්න.';
+  var TEXT_DONE = 'AB රේඛාව ඇඳ අවසන්. සරල දාරය ගෙන දිග මැන බලන්න.';
+  var TEXT_MEASURE = 'සෙ.මී. 6 තිබේදැයි මැන බලන්න.';
+
+  var svg = document.getElementById('paper');
+  var rulerG = document.getElementById('ruler');
+  var pencilG = document.getElementById('pencil');
+  var ab = document.getElementById('ab');
+  var marks = document.getElementById('marks');
+  var rbody = document.getElementById('rbody');
+  var handle = document.getElementById('handle');
+  var say = document.getElementById('say');
+  var drawBtn = document.getElementById('drawBtn');
+  var rulerBtn = document.getElementById('rulerBtn');
+  var rulerLabel = document.getElementById('rulerLabel');
+  var resetBtn = document.getElementById('resetBtn');
+  var soundBtn = document.getElementById('soundBtn');
+  var scaler = document.getElementById('scaler');
+  var box = document.getElementById('box');
+
+  var START = { x: 90, y: 440, a: 0 };            // where the ruler appears when you take it
+  var r = { x: START.x, y: START.y, a: 0 };       // r.x, r.y = the 0 mark of the ruler, r.a = angle
+  var rulerOn = false, locked = false;
+  var state = 'idle';                             // idle | drawing | done
+  var pencilPos = null;                           // world position of the pencil tip while drawing
+  var drag = null, raf = 0, typed = 0, snapped = false;
+
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(NSV, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ---- sounds, made with the Web Audio API
+  var sfx = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master = null, noise = null, on = true, sc = null;
+    try { if (window.localStorage.getItem('kk-sound') === 'off') on = false; } catch (e) {}
+    function get() {
+      if (!on || !AC) return null;
+      if (!ctx) {
+        try { ctx = new AC(); } catch (e) { return null; }
+        master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noise.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(f1, f2, dur, type, vol, delay) {
+      var c = get(); if (!c) return;
+      var t = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function scratchStop() {
+      if (!sc) return;
+      var s = sc; sc = null;
+      var t = ctx.currentTime;
+      s.g.gain.cancelScheduledValues(t);
+      s.g.gain.setTargetAtTime(0, t, 0.03);
+      s.src.stop(t + 0.25);
+    }
+    function scratchStart() {
+      var c = get(); if (!c) return;
+      scratchStop();
+      var src = c.createBufferSource(); src.buffer = noise; src.loop = true;
+      var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 1.1;
+      var g = c.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start();
+      g.gain.setTargetAtTime(0.16, c.currentTime, 0.05);
+      sc = { src: src, g: g };
+    }
+    return {
+      scratchStart: scratchStart,
+      scratchStop: scratchStop,
+      tick: function () { tone(1800, 1200, 0.03, 'square', 0.04); },
+      on: function () { tone(520, 780, 0.09, 'triangle', 0.12); tone(780, 1040, 0.08, 'triangle', 0.08, 0.06); },
+      off: function () { tone(700, 420, 0.1, 'triangle', 0.1); },
+      done: function () { tone(660, 660, 0.12, 'triangle', 0.12); tone(880, 880, 0.12, 'triangle', 0.1, 0.1); tone(1320, 1320, 0.22, 'triangle', 0.08, 0.2); },
+      reset: function () { tone(500, 250, 0.18, 'sine', 0.1); },
+      isOn: function () { return on; },
+      setOn: function (v) {
+        on = v;
+        if (!v) scratchStop();
+        try { window.localStorage.setItem('kk-sound', v ? 'on' : 'off'); } catch (e) {}
+      }
+    };
+  })();
+
+  // ---- ruler graduations: 12 cm, with 5 mm and 1 mm marks along the top edge
+  (function buildRuler() {
+    var g = document.getElementById('ticks');
+    var cm = '', half = '', mm = '';
+    for (var i = 0; i <= 120; i++) {
+      var x = i * U / 10;
+      if (i % 10 === 0) cm += 'M' + x + ' 0V20';
+      else if (i % 5 === 0) half += 'M' + x + ' 0V14';
+      else mm += 'M' + x + ' 0V8';
+    }
+    mk('path', { d: mm, 'class': 'tick t-mm' }, g);
+    mk('path', { d: half, 'class': 'tick t-half' }, g);
+    mk('path', { d: cm, 'class': 'tick t-cm' }, g);
+    for (var c = 0; c <= 12; c++) {
+      var t = mk('text', { x: c * U, y: 36, 'class': 'num' }, g);
+      t.textContent = c;
+    }
+  })();
+
+  function toSvg(e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ---- showing things
+  function setSay(text) { say.textContent = text; }
+  function restText() {
+    if (rulerOn) return TEXT_MEASURE;
+    return state === 'done' ? TEXT_DONE : TEXT_IDLE;
+  }
+
+  function render() {
+    if (rulerOn) {
+      rulerG.removeAttribute('display');
+      rulerG.setAttribute('transform', 'translate(' + r.x + ' ' + r.y + ') rotate(' + (r.a * 180 / Math.PI) + ')');
+    } else {
+      rulerG.setAttribute('display', 'none');
+    }
+    rulerG.classList.toggle('locked', locked);
+    if (pencilPos) {
+      pencilG.removeAttribute('display');
+      pencilG.setAttribute('transform', 'translate(' + pencilPos.x + ' ' + pencilPos.y + ') rotate(' + LEAN_DEG + ')');
+    } else {
+      pencilG.setAttribute('display', 'none');
+    }
+  }
+  function sync() {
+    drawBtn.disabled = state !== 'idle';
+    rulerBtn.disabled = state === 'drawing';
+    rulerBtn.setAttribute('aria-pressed', String(rulerOn));
+    rulerLabel.textContent = rulerOn ? 'සරල දාරය තබන්න' : 'සරල දාරය ගන්න';
+  }
+
+  // ---- the pencil draws AB along the ruler, 0 to 6 cm
+  function startDraw() {
+    if (state !== 'idle') return;
+    state = 'drawing';
+    rulerOn = true; locked = true;
+    r.x = LINE_X; r.y = LINE_Y; r.a = 0;
+    ab.setAttribute('x1', LINE_X); ab.setAttribute('y1', LINE_Y - 1);
+    ab.setAttribute('x2', LINE_X); ab.setAttribute('y2', LINE_Y - 1);
+    ab.removeAttribute('display');
+    typed = 0;
+    setSay('');
+    sfx.on();
+    sfx.scratchStart();
+    var t0 = performance.now();
+    function step(now) {
+      var t = clamp((now - t0) / DRAW_MS, 0, 1);
+      var s = LEN * t;
+      ab.setAttribute('x2', LINE_X + s);
+      pencilPos = { x: LINE_X + s, y: LINE_Y - 1 };
+      setSay(TEXT_DRAW.substring(0, Math.ceil(t * TEXT_DRAW.length)));
+      render();
+      if (t < 1) raf = requestAnimationFrame(step); else finishDraw();
+    }
+    sync(); render();
+    raf = requestAnimationFrame(step);
+  }
+  function finishDraw() {
+    cancelAnimationFrame(raf);
+    sfx.scratchStop();
+    state = 'done';
+    rulerOn = false; locked = false; pencilPos = null;
+    r.x = START.x; r.y = START.y; r.a = 0;
+    marks.removeAttribute('display');
+    setSay(TEXT_DRAW + ' ' + TEXT_DONE);
+    sfx.done();
+    sync(); render();
+  }
+  function resetAll() {
+    cancelAnimationFrame(raf);
+    sfx.scratchStop();
+    state = 'idle';
+    rulerOn = false; locked = false; pencilPos = null;
+    r.x = START.x; r.y = START.y; r.a = 0;
+    ab.setAttribute('display', 'none');
+    marks.setAttribute('display', 'none');
+    setSay(TEXT_IDLE);
+    sfx.reset();
+    sync(); render();
+  }
+
+  drawBtn.addEventListener('click', startDraw);
+  resetBtn.addEventListener('click', resetAll);
+  rulerBtn.addEventListener('click', function () {
+    if (state === 'drawing') return;
+    rulerOn = !rulerOn;
+    if (rulerOn) sfx.on(); else sfx.off();
+    setSay(restText());
+    sync(); render();
+  });
+
+  // ---- moving the ruler: drag the body, turn it with the orange handle around its 0 mark
+  function snap15(a) {
+    var d = a * 180 / Math.PI, k = Math.round(d / 15) * 15;
+    return Math.abs(d - k) < 1.5 ? k * Math.PI / 180 : a;
+  }
+  var snapLast = null;
+  function turn(raw) {
+    var s = snap15(raw);
+    if (s !== raw) { if (s !== snapLast) sfx.tick(); snapLast = s; } else { snapLast = null; }
+    return s;
+  }
+  function flat() { return Math.abs(Math.atan2(Math.sin(r.a), Math.cos(r.a))) < 0.04; }
+
+  function beginDrag(d) {
+    drag = d;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+  function endDrag() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    drag = null;
+  }
+  rbody.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || locked) return;
+    e.preventDefault();
+    beginDrag({ kind: 'move', id: e.pointerId, p0: toSvg(e), x0: r.x, y0: r.y });
+  });
+  handle.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || locked) return;
+    e.preventDefault();
+    var p = toSvg(e);
+    beginDrag({ kind: 'turn', id: e.pointerId, ang0: Math.atan2(p.y - r.y, p.x - r.x), a0: r.a });
+  });
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = toSvg(e);
+    if (drag.kind === 'move') {
+      r.x = clamp(drag.x0 + p.x - drag.p0.x, 0, 700);
+      r.y = clamp(drag.y0 + p.y - drag.p0.y, 0, 594);
+      // once AB is drawn, the ruler clicks into place when its 0 mark meets A and its edge lies along the line
+      var near = state === 'done' && flat() && Math.abs(r.x - LINE_X) < 10 && Math.abs(r.y - LINE_Y) < 10;
+      if (near) {
+        r.x = LINE_X; r.y = LINE_Y;
+        if (!snapped) sfx.tick();
+      }
+      snapped = near;
+    } else {
+      var d = Math.atan2(p.y - r.y, p.x - r.x) - drag.ang0;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      r.a = turn(drag.a0 + d);
+    }
+    render();
+  }
+  function onUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    endDrag();
+  }
+
+  soundBtn.setAttribute('aria-pressed', String(sfx.isOn()));
+  soundBtn.addEventListener('click', function () {
+    var v = !sfx.isOn();
+    sfx.setOn(v);
+    soundBtn.setAttribute('aria-pressed', String(v));
+    if (v) sfx.on();
+  });
+
+  // ---- keep the 900x650 box inside narrow screens
+  function fit() {
+    if (window.matchMedia('(max-width: 931px)').matches) {
+      box.style.transform = '';
+      scaler.style.width = '';
+      scaler.style.height = '';
+      return;
+    }
+    var cs = getComputedStyle(document.body);
+    var avail = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var s = Math.min(1, avail / 900);
+    box.style.transform = 'scale(' + s + ')';
+    scaler.style.width = (900 * s) + 'px';
+    scaler.style.height = (650 * s) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  setSay(TEXT_IDLE);
+  sync(); render();
+})();
+</script>
+
+</body></html>

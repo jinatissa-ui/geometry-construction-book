@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>දයාබර — ජ්‍යාමිතික නිර්මාණ</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px;
+    color: #173f43;
+    font-family: "Nirmala UI", "Noto Sans Sinhala", "Iskoola Pota", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(242, 193, 78, 0.3) 0 9%, transparent 9.4%),
+      radial-gradient(circle at 88% 82%, rgba(169, 220, 232, 0.42) 0 13%, transparent 13.4%),
+      linear-gradient(145deg, #fffaf0, #e9f5ef);
+  }
+  .panel {
+    position: relative;
+    width: min(760px, 100%);
+    overflow: hidden;
+    padding: clamp(34px, 7vw, 70px) clamp(22px, 6vw, 64px);
+    text-align: center;
+    border: 1px solid rgba(23, 63, 67, 0.14);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 24px 70px rgba(23, 63, 67, 0.14), inset 0 0 0 7px rgba(223, 243, 236, 0.55);
+  }
+  .panel::before,
+  .panel::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .panel::before {
+    width: 150px;
+    height: 150px;
+    left: -62px;
+    top: -58px;
+    border: 2px solid rgba(35, 123, 112, 0.18);
+    border-radius: 50%;
+    box-shadow: 0 0 0 24px rgba(35, 123, 112, 0.04), 0 0 0 48px rgba(35, 123, 112, 0.035);
+  }
+  .panel::after {
+    width: 120px;
+    height: 120px;
+    right: -44px;
+    bottom: -52px;
+    transform: rotate(18deg);
+    border: 2px solid rgba(230, 164, 59, 0.25);
+    border-radius: 24px;
+    box-shadow: 0 0 0 22px rgba(242, 193, 78, 0.05);
+  }
+  .seal {
+    width: 74px;
+    height: 74px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    color: #fff7d6;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #2b8b7e, #173f43);
+    box-shadow: 0 12px 25px rgba(23, 63, 67, 0.2);
+  }
+  .seal svg { width: 46px; height: 46px; }
+  h1 { margin: 0 0 18px; font-size: clamp(30px, 5vw, 46px); line-height: 1.2; }
+  .message { margin: 0 auto; max-width: 600px; font-size: clamp(18px, 3vw, 25px); line-height: 1.85; }
+  .message strong { color: #1d776c; }
+  .signature {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 10px 22px;
+    color: #7a551c;
+    border: 1px solid rgba(230, 164, 59, 0.28);
+    border-radius: 999px;
+    background: #fff5d8;
+    font-size: clamp(16px, 2.6vw, 21px);
+    font-weight: 700;
+  }
+  @media (max-width: 520px) {
+    body { padding: 14px; }
+    .panel { border-radius: 22px; }
+    .message { line-height: 1.7; }
+  }
+</style>
+</head>
+<body>
+  <main class="panel">
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M12 51 32 13l20 38H12Z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="32" cy="37" r="13" stroke="currentColor" stroke-width="3"/>
+        <path d="M32 24v26M19 37h26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>දයාබර දරුවනි.</h1>
+    <p class="message">මෙහි ක්‍රියාකාරකම් හා අභ්‍යාස නැවත නැවත කිහිප වතාවක් කරන්න.<br><strong>ඔබ ගණිතයේ දක්ෂයෙකු වෙනවා</strong> නොඅනුමානය.<br>ඔබේ අදහස් හා යෝජනා දෙන්න.</p>
+    <div class="signature">උපාලි ජිනතිස්ස</div>
+  </main>
+</body>
+</html>

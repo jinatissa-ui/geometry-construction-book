@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f43">
+  <meta name="description" content="6–11 ශ්‍රේණි සඳහා ජ්‍යාමිතික නිර්මාණ ක්‍රියාකාරකම් සහ අභ්‍යාස සහිත අන්තර්ක්‍රියාකාරී පොතක්.">
+  <title>ජ්‍යාමිතික නිර්මාණ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173f43'/%3E%3Cpath d='M14 49L32 12l18 37H14z' fill='none' stroke='%23ffd84d' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='12' fill='none' stroke='%239fe3f5' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script src="js/viewer.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5M7.5 10.5h6m-3-3v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 0 1 3 3V21a3.5 3.5 0 0 0-3.5-3.5H4V4.5zm16 0h-4a3 3 0 0 0-3 3V21a3.5 3.5 0 0 1 3.5-3.5H20V4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="viewer" id="viewer">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-book"></use></svg></span>
+        <span class="brand-copy">
+          <strong>ජ්‍යාමිතික නිර්මාණ</strong>
+          <small>ක්‍රියාකාරකම් සහ අභ්‍යාස</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <button class="quiet-button reset-button" id="resetButton" type="button" title="මෙම පිටුව නැවත ආරම්භ කරන්න">
+          <svg aria-hidden="true"><use href="#i-reset"></use></svg><span>නැවත</span>
+        </button>
+        <button class="quiet-button" id="soundButton" type="button" aria-pressed="true" title="ශබ්දය අක්‍රිය කරන්න">
+          <svg aria-hidden="true"><use id="soundIcon" href="#i-volume"></use></svg><span id="soundLabel">ශබ්දය</span>
+        </button>
+        <button class="quiet-button" id="zoomButton" type="button" title="පිටුව ලොකුවෙන් බලන්න">
+          <svg aria-hidden="true"><use href="#i-zoom"></use></svg><span>ලොකුව</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="bookViewport" aria-label="පොතේ පිටු">
+      <div class="book-sizer" id="bookSizer">
+        <div class="book-design" id="bookDesign">
+          <div class="book-back" aria-hidden="true"></div>
+          <div class="page-stack" aria-hidden="true"></div>
+          <div class="pages-host" id="pagesHost"></div>
+          <div class="spine-shade" aria-hidden="true"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="control-dock">
+      <div class="nav-group">
+        <button class="nav-button" id="backBtn" type="button" title="ආපසු">
+          <svg aria-hidden="true"><use href="#i-left"></use></svg><span>ආපසු</span>
+        </button>
+        <button class="nav-button toc-button" id="tocBtn" type="button" title="පටුන">
+          <svg aria-hidden="true"><use href="#i-list"></use></svg><span>පටුන</span>
+        </button>
+        <button class="nav-button next-button" id="nextBtn" type="button" title="ඉදිරියට">
+          <span>ඉදිරියට</span><svg aria-hidden="true"><use href="#i-right"></use></svg>
+        </button>
+      </div>
+      <div class="page-status">
+        <div class="page-status-copy">
+          <span id="pageNumber">පිටුව 1 / 22</span>
+          <small id="pageTitle">පිටකවරය</small>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
+      </div>
+    </footer>
+    <p class="sr-only" id="readerStatus" aria-live="polite"></p>
+  </div>
+
+  <dialog class="zoom-dialog" id="zoomDialog" aria-labelledby="zoomTitle">
+    <div class="zoom-toolbar">
+      <div>
+        <strong id="zoomTitle">පිටුව ලොකුවෙන්</strong>
+        <small>අත්සන් කර සරකා බලන්න</small>
+      </div>
+      <button class="zoom-close" id="zoomClose" type="button" aria-label="වසන්න" title="වසන්න">
+        <svg aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="zoom-viewport" id="zoomViewport">
+      <div class="zoom-canvas" id="zoomCanvas">
+        <iframe id="zoomFrame" title="ලොකු කළ පිටුව"></iframe>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
